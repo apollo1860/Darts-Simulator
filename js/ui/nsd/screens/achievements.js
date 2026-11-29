@@ -14,7 +14,7 @@ export function render(app) {
     return `<div class="nsd-ms-group"><div class="nsd-ms-head">${label} <small>${k}/${list.length}</small></div>
       <div class="nsd-ms-grid">${list.map(a => `<div class="nsd-ms ${got[a.id] ? 'on' : ''}" title="${esc(partnerText(a.label, app.state.player))}">
         <span class="ic">${a.icon}</span><span class="lb">${esc(partnerText(a.label, app.state.player))}</span>
-        <span class="rw">${got[a.id] ? `KW ${got[a.id].week}/${got[a.id].year}` : `+${msStarPoints(a)} Status`}</span></div>`).join('')}</div></div>`;
+        <span class="rw">${got[a.id] ? `KW ${got[a.id].week}/${got[a.id].year}` : `+${msStarPoints(a, s.player.star?.level ?? 1)} Status`}</span></div>`).join('')}</div></div>`;
   }).join('');
   return frame({
     cls: 'fixed',

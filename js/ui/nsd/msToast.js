@@ -18,7 +18,7 @@ export function flushMilestones(app) {
   // Wie bei NSS: über der unteren Leiste – links Stern mit Haken, rechts der Meilenstein
   const el = document.createElement('button');
   el.className = 'nsd-ms-toast';
-  el.innerHTML = `<span class="ms-ic">${STAR_CHECK}</span><span class="ms-txt">${esc(partnerText(a.label, app?.state?.player))}</span>`;
+  el.innerHTML = `<span class="ms-ic">${STAR_CHECK}</span><span class="ms-txt">${esc(partnerText(a.label, app?.state?.player))}${s.achievements?.[id]?.pts ? `<small>Star-Status +${s.achievements[id].pts}</small>` : ''}</span>`;
   const barEl = document.querySelector('.nsd-bar');
   if (barEl) {
     const r = barEl.getBoundingClientRect();

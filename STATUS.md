@@ -1,6 +1,7 @@
 # STATUS – New Star Darts (ehem. Darts Career)
 
 ## Umbau zu New Star Darts (Etappen, Spezifikation in CLAUDE.md)
+- [x] **Version 289** – Meilensteine heben den Star-Status spürbar und nach Schwierigkeit: Plus = 2 % + 1,6 % × √Schwierigkeit des aktuellen Star-Balkens (max. 30 %; z. B. erste 180 ≈ 4 %, 50 eigene 180er ≈ 10 %, schwerste ≈ 30 %), vorher pauschal 1–10 Punkte (`msStarPct`/`msStarPoints`). Die Einblendung zeigt „Star-Status +X“, die Erfolge-Liste das Plus für offene Meilensteine. Ab Top 16 weiter gedämpft (`topSlow`); in Missionen weiterhin ohne Star-Punkte.
 - [x] **Version 288** – European Tour: Hinweis „Nicht qualifiziert (TCHQ verpasst?)“ → nur noch „Nicht qualifiziert“.
 - [x] **Version 287** – Training kostet 51 % statt 55 % Energie (`TRAIN_ENERGY`); mit 100 % geht weiterhin nur ein Training (danach 49 %).
 - [x] **Version 286** – Training/Minispiele: gelber Zielkreis über dem Zielfeld entfernt (wie im Match seit Version 259); Zielfeld-Markierung und Zielkreuz bleiben.

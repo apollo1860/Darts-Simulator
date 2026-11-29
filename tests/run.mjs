@@ -3701,4 +3701,14 @@ test('New Star Darts v285: alte Spielstände – Formkrise aus Formkurve, World 
   assert.deepEqual(t.qual[2026].wcTeams, { alt: true }, 'nach dem World Cup bleibt alles');
 });
 
+test('New Star Darts v289: Meilensteine – Star-Status-Plus nach Schwierigkeit', async () => {
+  const L = await import('../js/life.js'), N = await import('../js/nsd.js');
+  assert.ok(L.msStarPoints({ stars: 1 }, 20) < L.msStarPoints({ stars: 20 }, 20) && L.msStarPoints({ stars: 20 }, 20) < L.msStarPoints({ stars: 300 }, 20), 'schwieriger → mehr');
+  assert.ok(L.msStarPct({ stars: 300 }) <= 30 && L.msStarPct({ stars: 1 }) >= 3, 'leicht: 3–30 % des Balkens');
+  const s = N.newNsdCareer({ first: 'M', last: 'S', nation: 'DE', seed: 8 }); s.player.assessed = true;
+  const xp0 = s.player.star.xp, lvl0 = s.player.star.level; s.mstats = { ...(s.mstats ?? {}), weeksNo1: 50 };
+  const got = L.checkAchievements(s); assert.ok(got.length > 0);
+  assert.ok(s.player.star.level > lvl0 || s.player.star.xp > xp0, 'Star-Status steigt'); assert.ok(got.every(a => s.achievements[a.id].pts >= 1));
+});
+
 console.log(`\n${n} Tests ok`);

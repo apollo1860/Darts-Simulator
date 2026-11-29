@@ -6,7 +6,7 @@ import { removePoint } from './skilltrain.js';
 import { MANAGERS } from '../data/team.js';
 import { INJ_REGEN } from './injury.js';
 import { ACHIEVEMENTS } from '../data/achievements.js';
-import { syncAttrs, starPrice, starPayout, priceFactor, addEnergy, addRel, addFans, skillsAvg, skillValue, addStarProgress, ENERGY_WEEK, TRAINABLE, partnerText, PRICE_MULT } from './nsd.js';
+import { syncAttrs, starPrice, starPayout, priceFactor, addEnergy, addRel, addFans, skillsAvg, skillValue, addStarProgress, starNeed, ENERGY_WEEK, TRAINABLE, partnerText, PRICE_MULT } from './nsd.js';
 import { addNews } from './news.js';
 import { rankOf } from './rankings.js';
 import { RNG } from './rng.js';
@@ -310,16 +310,18 @@ export function achievementCtx(state) {
   };
 }
 // Meilenstein-Belohnung: wenige Star-Status-Punkte (1–10, Balken Stufe 1 = 100)
-export const msStarPoints = a => Math.min(10, Math.max(1, Math.round(a.stars / 5)));
+// Version 289: je schwieriger, desto mehr – Anteil am aktuellen Star-Balken 2 % + 1,6 % × √Schwierigkeit (max. 30 %), mind. 1 Punkt
+export const msStarPct = a => Math.min(30, 2 + 1.6 * Math.sqrt(a.stars ?? 1));
+export const msStarPoints = (a, level = 1) => Math.max(1, Math.round(starNeed(level) * msStarPct(a) / 100));
 export function checkAchievements(state) {
   if (state.mode !== 'nsd') return [];
-  const ctx = achievementCtx(state), got = [];
+  const ctx = achievementCtx(state), got = [], p0 = state.player;
   state.achievements ??= {};
   for (const a of ACHIEVEMENTS) {
     if (state.achievements[a.id] || !a.check(ctx)) continue;
     if (state.mission && !state.mission.free) { state.achievements[a.id] = { year: state.date.year, week: state.date.week, mission: true }; continue; }   // Version 277: in Missionen still (keine Einblendung/News/Star-Punkte)
-    const pts = msStarPoints(a);                                // kein Geld – nur ein kleines Plus beim Star-Status
-    state.achievements[a.id] = { year: state.date.year, week: state.date.week };
+    const pts = msStarPoints(a, p0.star?.level ?? 1);            // kein Geld – nur ein Plus beim Star-Status (je schwieriger, desto mehr)
+    state.achievements[a.id] = { year: state.date.year, week: state.date.week, pts };
     addStarProgress(state, pts);
     addNews(state, 'star', `${a.icon} Meilenstein: ${a.label}`, `Star-Status +${pts}.`);
     (state.msQueue ??= []).push(a.id);                        // Einblendung unten (UI)
