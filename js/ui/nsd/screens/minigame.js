@@ -114,7 +114,7 @@ function aimGame() {
   g.target = fin ? finishTarget(level) : 'T20';
   g.prm = () => trainAim(g.skill(fin || g.target === 'BULL' || g.target[0] === 'D' ? 'fin' : 'sco'), g.skill('foc'), level);
   g.el('#mg').innerHTML = `<div class="nsd-aim-stage" id="stage"><svg id="bsvg" viewBox="-200 -200 400 400">${boardSvg()}
-      <path class="target-region" id="region" d=""/><g id="cross" class="crosshair"><circle r="7"/></g>
+      <path class="target-region" id="region" d=""/><g id="cross" class="crosshair"></g><!-- Version 286: gelber Zielkreis auch im Training entfernt -->
       <circle id="circ" class="nsd-circ" r="0" style="display:none"/>
       <line id="vline" class="aim-line v" x1="0" x2="0" y1="-200" y2="200" style="display:none"/>
       <line id="hline" class="aim-line h" x1="-200" x2="200" y1="0" y2="0" style="display:none"/><g id="marks"></g></svg>
