@@ -1,6 +1,7 @@
 # STATUS – New Star Darts (ehem. Darts Career)
 
 ## Umbau zu New Star Darts (Etappen, Spezifikation in CLAUDE.md)
+- [x] **Version 287** – Training kostet 51 % statt 55 % Energie (`TRAIN_ENERGY`); mit 100 % geht weiterhin nur ein Training (danach 49 %).
 - [x] **Version 286** – Training/Minispiele: gelber Zielkreis über dem Zielfeld entfernt (wie im Match seit Version 259); Zielfeld-Markierung und Zielkreuz bleiben.
 - [x] **Version 285** – Laufende Spielstände angepasst (einmalig beim Laden, `migrate`, Flag `v285`): Formkrise (Darts vom Kumpel) wird aus der Formkurve vorbelegt (Niederlagen in Folge); hat der World Cup des laufenden Jahres noch nicht begonnen (bis KW 24), werden die bereits gebildeten Teams verworfen und nach den neuen Regeln (Version 283/284) neu zusammengestellt. Alles andere (Zielkreis, Meilensteine in Missionen, Reparatur-Meldung) gilt ohnehin sofort; Comeback-König-Statistik und Missionsstart mit realem Spieler nur bei neu gestarteten Missionen.
 - [x] **Version 284** – World Cup auch mit Spielerinnen: Frauen zählen wie alle anderen (je Nation die 2 Besten – Holder nach PDC-Rang, sonst Spielstärke), z. B. Beau Greaves, wenn sie in der Rangliste vor den anderen Engländern steht; auch eine eigene Spielerin spielt für ihre Nation. Holderinnen-Nationen zählen als Tourcard-Nationen.

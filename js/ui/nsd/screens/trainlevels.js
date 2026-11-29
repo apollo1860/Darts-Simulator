@@ -1,4 +1,4 @@
-// Training einer Fähigkeit: 20 Level mit je 3 Sternen; Level wählen → Minispiel (kostet 55 % Energie)
+// Training einer Fähigkeit: 20 Level mit je 3 Sternen; Level wählen → Minispiel (kostet 51 % Energie)
 import { TRAINABLE, SKILL_LEVELS, skillValue, skillBonus } from '../../../nsd.js';
 import { TRAIN_ENERGY, levelPoints, levelOpen, canTrain, startTraining, nextLevel, decayWarn } from '../../../skilltrain.js';
 import { frame, header, titleBand, meter, heartIcon, starIcon, bar, bindHead, arrowIcon } from '../frame.js';

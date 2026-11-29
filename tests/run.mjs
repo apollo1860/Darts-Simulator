@@ -795,9 +795,9 @@ test('New Star Darts: Training, Einstufung, Formverlust, Getränke, Darts', asyn
   T.finishTraining(s, 'fin', 1, 0, { placement: true });
   assert.equal(N.skillValue(p, 'sco'), 2); assert.equal(N.skillValue(p, 'fin'), 0); assert.equal(p.energy, 100);
   assert.equal(p.attrs.sco, AS(2));
-  // Training kostet 55 %, Level 2 offen erst mit Stern in Level 1
+  // Training kostet 51 %, Level 2 offen erst mit Stern in Level 1
   assert.equal(T.canTrain(s, 'fin', 2).ok, false); assert.equal(T.nextLevel(p, 'fin'), 1);
-  T.startTraining(s, 'sco', 1); assert.equal(p.energy, 45);
+  T.startTraining(s, 'sco', 1); assert.equal(p.energy, 49);
   assert.throws(() => T.startTraining(s, 'sco', 2), /Energie/);
   T.finishTraining(s, 'sco', 1, 1); assert.equal(N.skillValue(p, 'sco'), 3);
   T.finishTraining(s, 'sco', 1, 3); assert.equal(N.skillValue(p, 'sco'), 3);           // schlechter → bleibt

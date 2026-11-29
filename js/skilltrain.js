@@ -8,7 +8,7 @@ import { circleRadius, lineParams, matchCircle } from './throwModel.js';
 import { addNews } from './news.js';
 import { checkoutRoute, BOGEY, labelValue, isDoubleLabel } from './board.js';
 
-export const TRAIN_ENERGY = 55;
+export const TRAIN_ENERGY = 51;   // Version 287: 51 statt 55 %
 export const ATTEMPTS = 3;
 export const pointsFor = attempt => (attempt >= 1 && attempt <= ATTEMPTS ? ATTEMPTS + 1 - attempt : 0);   // 1. Versuch = 3 Punkte
 const lvl = L => Math.max(1, Math.min(SKILL_LEVELS, L));
