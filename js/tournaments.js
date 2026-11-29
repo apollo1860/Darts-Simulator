@@ -70,7 +70,7 @@ export function eligibility(state, ev) {
       return { ok: true };
     }
     case 'pc': return card ? { ok: true } : { ok: false, reason: 'Tourcard nötig' };
-    case 'et': return etQualified(state, ev) ? { ok: true } : { ok: false, reason: card ? 'Nicht qualifiziert (TCHQ verpasst?)' : 'Tourcard oder Host-Nation-Qualifier nötig' };
+    case 'et': return etQualified(state, ev) ? { ok: true } : { ok: false, reason: card ? 'Nicht qualifiziert' : 'Tourcard oder Host-Nation-Qualifier nötig' };
     case 'mastersq': {                                   // Winmau World Masters – Vorrunde: Holder außerhalb der Top 24 + Top 8 der Touren (Vorjahr)
       const r = rankOf(state, 'pdc', 'P');
       if (card && r && r <= 24) return { ok: false, reason: 'Direkt im Hauptfeld (Top 24)' };
