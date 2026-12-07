@@ -4,6 +4,7 @@
 import { injuryOf } from '../../../injury.js';
 import { esc, fmtNum, surname } from '../../../util.js';
 import { getSettings, setSetting } from '../settings.js';
+import { icon as nicon } from '../icons.js';
 import { getPlayer } from '../../../world.js';
 import { flag } from '../../../../data/nations.js';
 import { legAverage, liveAverage, dartsLeft, isSuddenDeath, inExtension, needsIn } from '../../../matchState.js';
@@ -29,6 +30,15 @@ const HELP = '<p><b>Spielmomente</b> 🎲: Etwa alle ein bis zwei Matches passie
 let ui = null;
 // Einsatz (Version 107): 1 ❤ gelb, 2 ❤ orange (Standard), 3 ❤ rot – mehr Einsatz = mehr Spielszenen, aber mehr Energieverbrauch
 const effIcon = e => `<span class="nsd-eff e${e}">${['', '💛', '🧡🧡', '❤️❤️❤️'][e]}</span>`;
+// Tempo (Version 296): 1 langsam (gelb, × 1,6 Zeit), 2 mittel (grün, Standard), 3 schnell (rot, ⅓ Zeit) – auf dem Gerät gemerkt
+const SPEED_MULT = [1, 1.6, 1, 1 / 3], SPEED_TXT = ['', '🐢 Langsames Tempo.', 'Normales Tempo.', '⚡ Schnelles Tempo.'];
+const speedOf = () => [1, 2, 3].includes(getSettings().speed) ? getSettings().speed : 2;
+const speedIcon = n => nicon(`ff${n}`);
+function paintSpeed(btn, n) {
+  if (!btn) return;
+  btn.classList.remove('spd1', 'spd2', 'spd3'); btn.classList.add(`spd${n}`);
+  const ic = btn.querySelector('.ic'); if (ic) ic.innerHTML = speedIcon(n);
+}
 
 export function render(app) {
   const inst = app.state.activeEvent, pm = inst && playerMatch(inst);
@@ -43,7 +53,7 @@ export function render(app) {
         <div class="dc" id="dc"></div>
         <div class="nsd-aim hidden" id="aim"></div>
       </div>`,
-    bottom: bar([{ id: 'l-pause', icon: '⏸', label: 'Pause' }, { id: 'l-fast', icon: '⏩', label: 'Tempo' },
+    bottom: bar([{ id: 'l-pause', icon: '⏸', label: 'Pause' }, { id: 'l-fast', icon: speedIcon(speedOf()), label: 'Tempo', cls: `spd${speedOf()}` },
       { id: 'l-eff', icon: effIcon(effortOf(inst.live)), label: 'Einsatz' }, { id: 'l-end', icon: '⏭', label: 'Beenden' }]),
   });
 }
@@ -55,7 +65,7 @@ export function mount(root, app) {
   if (!live) return;
   app.save();
   const pm = playerMatch(s.activeEvent);
-  ui = { app, s, live, me: live.me, ids: [pm.a, pm.b], timer: 0, raf: 0, paused: false, fast: false,
+  ui = { app, s, live, me: live.me, ids: [pm.a, pm.b], timer: 0, raf: 0, paused: false, speed: speedOf(),
     el: root.querySelector('#dc'), aimEl: root.querySelector('#aim'), aim: null, show: null };
   ui.barEl = root.querySelector('.nsd-bar');
   ui.barHtml = ui.barEl.innerHTML;
@@ -75,8 +85,11 @@ function bindBar() {
     e.currentTarget.querySelector('.lb').textContent = ui.paused ? 'Weiter' : 'Pause';
     if (!ui.paused && !ui.aim) schedule(300);
   };
-  q('#l-fast').onclick = e => { ui.fast = !ui.fast; e.currentTarget.classList.toggle('on', ui.fast); };
-  q('#l-fast').classList.toggle('on', ui.fast);
+  q('#l-fast').onclick = e => {
+    ui.speed = ui.speed % 3 + 1; setSetting('speed', ui.speed);
+    paintSpeed(e.currentTarget, ui.speed); say(SPEED_TXT[ui.speed]);
+  };
+  paintSpeed(q('#l-fast'), ui.speed);
   q('#l-eff').onclick = e => {
     const n = effortOf(ui.live) % 3 + 1;
     setEffort(ui.s, n); ui.app.save();
@@ -104,7 +117,7 @@ const $t = () => ui.barEl.querySelector('#throw');
 
 export function unmount() { if (!ui) return; stopAll(); document.removeEventListener('keydown', onKey); ui = null; }
 function stopAll() { clearTimeout(ui.timer); cancelAnimationFrame(ui.raf); }
-const wait = ms => (ui.fast ? ms / 3 : ms);
+const wait = ms => ms * SPEED_MULT[ui.speed ?? 2];
 function schedule(ms) { clearTimeout(ui.timer); ui.timer = setTimeout(step, wait(ms)); }
 // Doppel (World Cup): Name des Spielers, der gerade für das Team wirft
 const nm = i => surname((ui.s.activeEvent?.teams?.[ui.ids[i]] ? getPlayer(ui.s, liveThrower(ui.s, i))?.name : getPlayer(ui.s, ui.ids[i])?.name) ?? '?');

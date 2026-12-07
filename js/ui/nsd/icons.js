@@ -313,6 +313,13 @@ Object.assign(ICONS, {
     body: `<rect x="10" y="8" width="10" height="32" rx="2.5" fill="${u('p')}" stroke="#3b4148" stroke-width="1"/><rect x="28" y="8" width="10" height="32" rx="2.5" fill="${u('p')}" stroke="#3b4148" stroke-width="1"/>` })),
   ff: mk('0 0 48 48', false, ({ L, u }) => ({ defs: L('p', [[0, '#b6f08c'], [1, '#2f8a22']]),
     body: `<path d="M4 9 L23 24 L4 39 Z M24 9 L43 24 L24 39 Z" fill="${u('p')}" stroke="#1d5a12" stroke-width="1.3" stroke-linejoin="round"/>` })),
+  // Version 296: Tempo im Liveticker – 1 Pfeil gelb (langsam), 2 grün (mittel), 3 rot (schnell)
+  ff1: mk('0 0 48 48', false, ({ L, u }) => ({ defs: L('p', [[0, '#fff3a0'], [1, '#d9a300']]),
+    body: `<path d="M14 9 L33 24 L14 39 Z" fill="${u('p')}" stroke="#7a5a00" stroke-width="1.3" stroke-linejoin="round"/>` })),
+  ff2: mk('0 0 48 48', false, ({ L, u }) => ({ defs: L('p', [[0, '#b6f08c'], [1, '#2f8a22']]),
+    body: `<path d="M4 9 L23 24 L4 39 Z M24 9 L43 24 L24 39 Z" fill="${u('p')}" stroke="#1d5a12" stroke-width="1.3" stroke-linejoin="round"/>` })),
+  ff3: mk('0 0 48 48', false, ({ L, u }) => ({ defs: L('p', [[0, '#ff9a8a'], [1, '#c41a0a']]),
+    body: `<path d="M1 11 L16 24 L1 37 Z M16 11 L31 24 L16 37 Z M31 11 L46 24 L31 37 Z" fill="${u('p')}" stroke="#6e0b03" stroke-width="1.2" stroke-linejoin="round"/>` })),
   skip: mk('0 0 48 48', false, ({ L, u }) => ({ defs: L('p', [[0, '#b6f08c'], [1, '#2f8a22']]),
     body: `<path d="M4 9 L20 24 L4 39 Z M20 9 L36 24 L20 39 Z" fill="${u('p')}" stroke="#1d5a12" stroke-width="1.3" stroke-linejoin="round"/><rect x="37" y="9" width="6" height="30" rx="1.5" fill="${u('p')}" stroke="#1d5a12" stroke-width="1.2"/>` })),
   chat: mk('0 0 48 48', false, ({ L, u }) => ({ defs: L('c', [[0, '#ffffff'], [1, '#d7dde4']]),
