@@ -3720,6 +3720,15 @@ test('New Star Darts v290: Karriere simulieren (Bot spielt automatisch)', async 
   assert.deepEqual([s.date.year, s.date.week], [2026, 23]); assert.ok((s.stats.career.matches ?? 0) > m0, 'Matches gespielt');
   assert.ok(!s.interview && !s.lifeEvent && !s.dilemma && !s.activeEvent, 'nichts offen');
   s.mission = { status: 'active' }; assert.ok(!A.canAutoSim(s), 'nicht in Missionen');
+  // Version 292: Optionen – ohne Training kein Training, Käufe nur mit Polster und höchstens alle 8 Wochen
+  const u = N.newNsdCareer({ first: 'Sim', last: 'Opt', nation: 'DE', seed: 6 }); u.player.assessed = true; u.stars = 100000; const r2 = new RNG({ s: 4 });
+  const none = Object.fromEntries(A.SIM_OPTS.map(o => [o.key, false])), sk0 = N.skillsAvg(u.player);
+  for (let i = 0; i < 6; i++) A.autoSimWeek(u, r2, none);
+  assert.ok(!(u.player.owned?.length) && N.skillsAvg(u.player) <= sk0 && !u.team?.manager, 'nichts außer Turnieren');
+  const all = Object.fromEntries(A.SIM_OPTS.map(o => [o.key, true]));
+  for (let i = 0; i < 16; i++) A.autoSimWeek(u, r2, all);
+  assert.ok(u.player.owned.length >= 1 && u.player.owned.length <= 2, `Lifestyle langsam: ${u.player.owned.length}`);
+  assert.ok((u.player.darts ?? []).filter(id => id !== 'brass9').length <= 2, 'Darts höchstens alle 16 Wochen');
 });
 
 console.log(`\n${n} Tests ok`);

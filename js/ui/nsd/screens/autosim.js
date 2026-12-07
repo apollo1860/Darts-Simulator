@@ -1,5 +1,5 @@
 // Version 290: Karriere vorspulen – Fortschritt Woche für Woche (blockiert die Oberfläche nicht), Abbrechen jederzeit
-import { autoSimWeek, simTarget, simDone, simWeeksLeft } from '../../../autosim.js';
+import { autoSimWeek, simTarget, simDone, simWeeksLeft, simDefaults, SIM_OPTS } from '../../../autosim.js';
 import { rankOf } from '../../../rankings.js';
 import { RNG } from '../../../rng.js';
 import { frame, titleBand, darkBar, bar, meter } from '../frame.js';
@@ -12,7 +12,7 @@ export function render(app, params = {}) {
   return frame({
     cls: 'fixed',
     body: `${titleBand('Simulation')}
-      <div class="nsd-card nsd-sim-info">Dein Spieler spielt automatisch: Turniere, Training, Bier bei wenig Energie, Beziehungspflege. Entscheidungen fallen zufällig, gekauft wird nichts.</div>
+      <div class="nsd-card nsd-sim-info">Dein Spieler spielt automatisch. ${(o => { const on = SIM_OPTS.filter(x => o[x.key]).map(x => x.label); return on.length ? `Dazu: ${on.join(', ')}.` : 'Nur Turniere, sonst nichts.'; })({ ...simDefaults(), ...(params.opts ?? s.simOpts ?? {}) })} Entscheidungen fallen zufällig.</div>
       ${darkBar('Fortschritt', 'sm')}
       <div id="sim-bar">${meter({ label: `KW ${s.date.week} · ${s.date.year}`, pct: 0 })}</div>
       <div class="nsd-result" id="sim-now"></div>`,
@@ -21,7 +21,7 @@ export function render(app, params = {}) {
 }
 export function mount(root, app, params = {}) {
   const s = app.state, target = simTarget(s, params.mode ?? 1), total = Math.max(1, simWeeksLeft(s, target)), top = s.news?.[0], rng = new RNG(s.rng);
-  const from = { ...s.date }, res0 = s.results?.length ?? 0;
+  const from = { ...s.date }, res0 = s.results?.length ?? 0, opts = { ...simDefaults(), ...(params.opts ?? s.simOpts ?? {}) };
   const me = run = { stop: false };
   const row = (l, v) => `<div class="nsd-result-row"><span>${l}</span><b>${v}</b></div>`;
   const draw = () => {
@@ -45,7 +45,7 @@ export function mount(root, app, params = {}) {
     if (run !== me) return;                         // Bildschirm verlassen
     try {
       const t0 = performance.now();
-      while (!me.stop && !simDone(s, target) && performance.now() - t0 < 60) if (!autoSimWeek(s, rng)) break;
+      while (!me.stop && !simDone(s, target) && performance.now() - t0 < 60) if (!autoSimWeek(s, rng, opts)) break;
     } catch (e) { console.error(e); me.stop = true; }
     draw();
     if (me.stop || simDone(s, target)) return finish();

@@ -5,7 +5,7 @@ import { CATEGORIES } from '../../../../data/tournaments.js';
 import { eventsInWeek, shownTo } from '../../../calendar.js';
 import { eventStatus, enterEvent, canSpectate, spectateEvent } from '../../../tournaments.js';
 import { nextWeek } from '../../../season.js';
-import { canAutoSim } from '../../../autosim.js';
+import { canAutoSim, SIM_OPTS, simDefaults } from '../../../autosim.js';
 import { STAR_PRIZE_WIN, starPayout } from '../../../nsd.js';
 import { frame, header, titleBand, darkBar, bar, coin, bindHead, arrowIcon } from '../frame.js';
 import { toast, confirmDialog, modal } from '../../components.js';
@@ -64,9 +64,13 @@ export function mount(root, app) {
   });
   root.querySelector('#w-sim')?.addEventListener('click', () => {   // Version 290: Karriere vorspulen
     if (s.interview) return app.go('interview');
-    modal({ title: 'Karriere simulieren', body: '<p>Dein Spieler spielt automatisch weiter – Turniere, Training und Entscheidungen übernimmt die Simulation. Ein Jahr dauert einige Sekunden, du kannst jederzeit abbrechen.</p>',
-      actions: [{ label: 'Bis Saisonende', onClick: () => app.go('autosim', { mode: 'season' }) }, { label: '1 Jahr', onClick: () => app.go('autosim', { mode: 1 }) },
-        { label: '3 Jahre', cls: 'btn-primary', onClick: () => app.go('autosim', { mode: 3 }) }, { label: 'Abbrechen', cls: 'btn-ghost' }] });
+    const cur = { ...simDefaults(), ...(s.simOpts ?? {}) };   // Version 292: was der Bot selbstständig macht (gemerkt im Spielstand)
+    const box = o => `<label class="nsd-sim-opt"><input type="checkbox" data-opt="${o.key}" ${cur[o.key] ? 'checked' : ''}><span>${esc(o.label)}</span></label>`;
+    const go = mode => bd => { const opts = {}; bd.querySelectorAll('[data-opt]').forEach(x => { opts[x.dataset.opt] = x.checked; }); s.simOpts = opts; app.go('autosim', { mode, opts }); };
+    modal({ title: 'Karriere simulieren', body: `<p>Dein Spieler spielt automatisch weiter, Turniere und Entscheidungen übernimmt die Simulation. Ein Jahr dauert einige Sekunden.</p>
+      <div class="nsd-sim-opts">${SIM_OPTS.map(box).join('')}</div><p class="nsd-sim-note">Käufe nur mit großem Polster und höchstens alle paar Wochen.</p>`,
+      actions: [{ label: 'Bis Saisonende', onClick: go('season') }, { label: '1 Jahr', onClick: go(1) },
+        { label: '3 Jahre', cls: 'btn-primary', onClick: go(3) }, { label: 'Abbrechen', cls: 'btn-ghost' }] });
   });
   root.querySelector('#w-next').onclick = async () => {
     if (s.activeEvent) return app.go('event');

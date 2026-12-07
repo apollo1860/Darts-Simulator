@@ -299,6 +299,10 @@ body.nsd-on .toast { font-family: var(--nsd-font); font-weight: 700; }
 .nsd-ev-why [data-watch] { display: block; margin: 6px 0 0 auto; min-height: 38px; padding: 0 12px; font-size: 1rem; }   /* Version 272: WM zuschauen */
 .nsd-sim-btn { display: block; width: calc(100% - 16px); margin: 8px auto; min-height: 48px; }   /* Version 290: Karriere simulieren */
 .nsd-sim-info { font-size: 1.05rem; }
+.nsd-sim-opts { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; text-align: left; }
+.nsd-sim-opt { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; }
+.nsd-sim-opt input { width: 22px; height: 22px; accent-color: #29e60e; }
+.nsd-sim-note { font-size: .85rem; opacity: .85; }   /* Version 292 */
 .nsd-coin .nsd-star.sm, .nsd-star.sm { width: 22px; height: 22px; }
 
 .nsd-vs { display: grid; grid-template-columns: 1fr 56px 1fr; align-items: center; gap: 6px; padding: 14px 10px; text-shadow: var(--nsd-shadow); }
