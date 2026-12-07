@@ -758,7 +758,8 @@ test('New Star Darts: Training, Einstufung, Formverlust, Getränke, Darts', asyn
   const s = N.newNsdCareer({ first: 'Benny', last: 'Buchse', nation: 'DE', age: 18, slot: 1, seed: 11 });
   const p = s.player;
   // Level-Parameter
-  assert.equal(T.scoringMin(1), 40); assert.equal(T.scoringMin(20), 140);
+  assert.equal(T.scoringMin(1), 40); assert.equal(T.scoringMin(14), 108); assert.equal(T.scoringMin(15), 117); assert.equal(T.scoringMin(20), 146);   // Version 303: ab L15 schwerer
+  assert.equal(T.finishDarts(14), 3); assert.equal(T.finishDarts(15), 2); assert.equal(T.finishDarts(20), 2);
   assert.equal(new Set(T.FIN_TARGETS).size, 20); assert.equal(T.finishTarget(20), 'BULL');
   assert.equal(T.calcTime(1), 20); assert.equal(T.calcTime(20), 20);
   assert.equal(T.memoryPreview(1), 3); assert.ok(T.memorySwaps(20) > T.memorySwaps(1) && T.memorySwapMs(20) < T.memorySwapMs(1));

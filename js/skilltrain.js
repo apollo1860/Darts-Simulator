@@ -14,8 +14,11 @@ export const pointsFor = attempt => (attempt >= 1 && attempt <= ATTEMPTS ? ATTEM
 const lvl = L => Math.max(1, Math.min(SKILL_LEVELS, L));
 
 // ---- Level-Parameter der Minispiele ----
-// Scoring: Mindestpunktzahl einer Aufnahme (L1 40 … L20 140)
-export const scoringMin = L => Math.round(40 + (lvl(L) - 1) * 100 / 19);
+// Scoring: Mindestpunktzahl einer Aufnahme (L1 40 … L14 108) – Version 303: ab L15 schwerer (L15 117 · 123 · 129 · 134 · 140 · L20 146 statt 114 … 140)
+export const HARD_FROM = 15;
+export const scoringMin = L => (lvl(L) < HARD_FROM ? Math.round(40 + (lvl(L) - 1) * 100 / 19) : Math.round(117 + (lvl(L) - 15) * 5.8));
+// Finishing: Darts je Versuch – Version 303: ab L15 nur noch 2 statt 3
+export const finishDarts = L => (lvl(L) >= HARD_FROM ? 2 : 3);
 // Finishing: je Level ein anderes Doppel (L20 = Bull)
 export const FIN_TARGETS = ['D20', 'D16', 'D10', 'D8', 'D18', 'D12', 'D4', 'D6', 'D14', 'D2', 'D19', 'D17', 'D3', 'D9', 'D11', 'D13', 'D7', 'D15', 'D5', 'BULL'];
 export const finishTarget = L => FIN_TARGETS[lvl(L) - 1];

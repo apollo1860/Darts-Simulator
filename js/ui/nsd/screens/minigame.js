@@ -5,7 +5,7 @@ import { RNG } from '../../../rng.js';
 import { ORDER, scoreAt, targetPoint, fieldName, labelValue } from '../../../board.js';
 import { wave, landInCircle, rampPhase, Y_SPEED } from '../../../throwModel.js';
 import { TRAINABLE, skillEffective } from '../../../nsd.js';
-import { ATTEMPTS, pointsFor, scoringMin, finishTarget, memoryPreview, memorySwaps, memorySwapMs, MEMORY_GAP, calcTime, calcTask, calcFirst, validFinish, trainAim, finishTraining } from '../../../skilltrain.js';
+import { ATTEMPTS, pointsFor, scoringMin, finishTarget, finishDarts, memoryPreview, memorySwaps, memorySwapMs, MEMORY_GAP, calcTime, calcTask, calcFirst, validFinish, trainAim, finishTraining } from '../../../skilltrain.js';
 import { boardSvg, regionPath } from '../../boardSvg.js';
 import { frame, titleBand, darkBar, bar, heartIcon, starIcon, arrowIcon } from '../frame.js';
 import { getSettings, setSetting } from '../settings.js';
@@ -16,7 +16,7 @@ let g = null;   // Laufzeit-Zustand
 
 const TASK = {
   sco: L => `Wirf mit einer Aufnahme mindestens <b>${scoringMin(L)}</b> Punkte.`,
-  fin: L => `Triff <b>${fieldName(finishTarget(L))}</b> – 3 Darts pro Versuch.`,
+  fin: L => `Triff <b>${fieldName(finishTarget(L))}</b> – ${finishDarts(L)} Darts pro Versuch.`,
   foc: L => `„Los“ deckt alle Karten 3 s auf. Merken, dem Mischen (${memorySwaps(L)}×) folgen, <b>ein</b> Paar finden.`,
   cal: L => `Tippe ein gültiges Finish für die Zahl an – ${calcTime(L)} Sekunden Zeit.${calcFirst(L) ? ' Der <b>erste Dart steckt</b> bereits.' : ''}`,
 };
@@ -161,8 +161,8 @@ function setTarget(label) {
 }
 function info() {
   const fin = g.key === 'fin';
-  const n = Math.min(3, g.darts.length + 1);
-  g.el('#info').innerHTML = fin ? `Dart ${n} von 3 · Ziel <b>${fieldName(g.target)}</b>`
+  const max = fin ? finishDarts(g.level) : 3, n = Math.min(max, g.darts.length + 1);
+  g.el('#info').innerHTML = fin ? `Dart ${n} von ${max} · Ziel <b>${fieldName(g.target)}</b>`
     : `Dart ${n} von 3 · Summe <b>${g.sum}</b> / ${scoringMin(g.level)}`;
 }
 function nextAimDart() {
@@ -211,7 +211,7 @@ function stopLine() {
   bn.className = `board-banner show ${ok || (!fin && hit.score >= 40) ? 'leg' : 'bust'}`;
   info();
   if (ok && (fin || g.darts.length === 3 || g.sum >= scoringMin(g.level))) return later(() => end(g.attempt), 900);
-  if (g.darts.length < 3) return later(nextAimDart, 750);
+  if (g.darts.length < (fin ? finishDarts(g.level) : 3)) return later(nextAimDart, 750);   // Version 303: Finishing ab L15 nur 2 Darts
   bn.textContent = fin ? 'Daneben' : `${g.sum} – zu wenig`;
   bn.className = 'board-banner show bust';
   failAttempt(newVisit);
