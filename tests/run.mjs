@@ -3744,4 +3744,14 @@ test('New Star Darts v298: Walk-on-Forderung (Ja → Wechsel, sonst −5; Nein �
   assert.equal(L.walkonFocusWeek(s), wf.n); assert.equal(N.skillValue(s.player, 'foc'), v0 + wf.n); assert.equal(s.player.walkonFocus, null); void fo;
 });
 
+test('New Star Darts v301: Gegner steigern sich gegen starke eigene Spieler (Top 8 am meisten)', async () => {
+  const N = await import('../js/nsd.js'), M = await import('../js/missions.js');
+  const s = N.newNsdCareer({ first: 'Step', last: 'Up', nation: 'DE', seed: 3 }), oom = orderOfMerit(s, 'pdc'), top = oom[0].p, mid = oom[40].p;
+  const mean = pl => { let a = 0; for (let i = 0; i < 200; i++) a += ET.stepUpBoost(s, pl.id, { eventId: 'x', year: 2026, current: i }); return a / 200; };
+  M.setSkills(s.player, 10); assert.equal(ET.stepUpLevel(s.player), 0); assert.equal(mean(top), 0, 'schwacher Spieler: keine Steigerung');
+  M.setSkills(s.player, 58); const bt = mean(top), bm = mean(mid);
+  assert.ok(bt > 0.07 && bt < ET.STEPUP_MAX && bm > 0 && bm < bt * 0.5, `Top 8 ${bt} · andere ${bm}`);
+  assert.equal(ET.stepUpBoost(s, top.id, { eventId: 'x', year: 2026, current: 3 }), ET.stepUpBoost(s, top.id, { eventId: 'x', year: 2026, current: 3 }), 'fest je Runde');
+});
+
 console.log(`\n${n} Tests ok`);

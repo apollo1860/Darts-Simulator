@@ -77,6 +77,7 @@ tests/run.mjs           Regressionstests (Node) · tests/nsdCareer.mjs Bot spiel
 - **Note** (`matchRating`): 6 + (Ø − erwarteter Ø)/5 + (Checkout − erwartet) × 6 + 180er + Sieg/Niederlage + Leg-Differenz; Erwartung steigt bis Stufe 46 (Ø 85 → 99, Checkout 33 → 43 %, `rateRef`). Sieg ≥ 5,5.
 - **Fans je Match** (`fansAfterMatch`, `addMatchFans`): Note > 7,0 +1, ≥ 8,0 +2, ≥ 8,5 +3, ≥ 9,0 +4, ≥ 9,5 +5 (Bühne × 2, Floor × 0,75), 6,1–7,0 ±0, ≤ 6,0 −1 (nach einem Sieg nie Verlust). **Manager/Sponsoren je Match** (`relAfterMatch`): ≥ 8,0 +1, ≥ 9,0 +2, ≥ 9,5 +3, Niederlage ≤ 4,0 −1. Sonstige Zuwächse über `addFans` (gebremst mit (1 − Fans/100)²).
 - **Titel-Fans** (`titleFans`): Floor 3, ET/WS 5, PL-Play-offs/Major 10, Matchplay 14 (gebremst nur mit (1 − Fans/100)); **WM-Titel: halber Abstand zu 100, mind. +15**.
+- **Gegner steigern sich** gegen starke eigene Spieler (`stepUpBoost`): ab Scoring/Finishing-Mittel 30, voll ab 55, Richtung oberes Ende der Lobby-Spanne (Ø × bis 1,15, Top 8 voll, andere × 0,4), fest je Runde.
 - Nervosität (`nervesOf`): Top-8-Gegner, Anfänger (Status 1–5), große Bühne, Paulke-Interview; baut sich über Mental ab; zittrige Hand, schnelleres Zielkreuz und Treffer eher am Kreisrand (`nerveEdge`) im Liveticker.
 
 ## Sterne-Geld ★

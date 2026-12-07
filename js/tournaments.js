@@ -408,8 +408,26 @@ export const rangeAttrs = (state, pl, inst, opp) => {
   const [lo, hi] = pl.avgRange ?? [pl.avg - pl.avgSpread, pl.avg + pl.avgSpread], r = new RNG({ s: hashSeed(`rng|${pl.id}|${state.seed ?? 0}|${inst?.eventId}|${inst?.year}|${inst?.sub ?? 0}|${inst?.current ?? 0}|${opp}`) });
   return { ...pl, attrs: attrsForAverage(Math.round(r.float(lo, hi) * 10) / 10, r) };
 };
+// Version 301: Gegner steigern sich gegen einen starken eigenen Spieler – ab Scoring/Finishing-Mittel 30 (voll ab 55) spielen sie
+// häufiger Richtung oberes Ende ihrer Spanne (Lobby: Ø × 0,85–1,15): Ø × (1 + 0,15 × Stärke × Gewicht × u^0,6), Top 8 Gewicht 1, sonst 0,4.
+// Fest je Turnier/Runde (gleicher Wert bei jedem Aufruf im Live-Match).
+export const STEPUP_MAX = 0.15, STEPUP_FROM = 30, STEPUP_FULL = 55, STEPUP_OTHERS = 0.4;
+export const stepUpLevel = p => Math.max(0, Math.min(1, ((skillValue(p, 'sco') + skillValue(p, 'fin')) / 2 - STEPUP_FROM) / (STEPUP_FULL - STEPUP_FROM)));
+let top8Cache = null;
+const top8Ids = state => { const k = `${state.seed}|${state.date.year}|${state.date.week}`; if (top8Cache?.k !== k) top8Cache = { k, set: new Set(orderOfMerit(state, 'pdc').slice(0, 8).map(x => x.p.id)) }; return top8Cache.set; };
+export function stepUpBoost(state, id, inst) {
+  const t = stepUpLevel(state.player); if (!t) return 0;
+  const w = top8Ids(state).has(id) ? 1 : STEPUP_OTHERS, r = new RNG({ s: hashSeed(`stepup|${id}|${state.seed ?? 0}|${inst?.eventId}|${inst?.year}|${inst?.sub ?? 0}|${inst?.current ?? 0}`) });
+  return STEPUP_MAX * t * w * Math.pow(r.next(), 0.6);
+}
+const stepUp = (state, pl, inst) => {
+  const b = stepUpBoost(state, pl.id, inst);
+  return b < 0.005 ? pl : { ...pl, attrs: attrsForAverage(Math.round(pl.avg * (1 + b) * 10) / 10, new RNG({ s: hashSeed(`stepup-a|${pl.id}|${inst?.eventId}|${inst?.current ?? 0}`) })) };
+};
 const soloAttrs0 = (state, id, inst, sf, opp) => {
-  const pl0 = getPlayer(state, id), pl = (pl0?.avgRange || pl0?.avgSpread) && id !== 'P' ? rangeAttrs(state, pl0, inst, opp) : pl0;   // avgSpread: Version 184 (± um den aktuellen Ø)
+  let pl = getPlayer(state, id); const pl0 = pl;
+  if ((pl0?.avgRange || pl0?.avgSpread) && id !== 'P') pl = rangeAttrs(state, pl0, inst, opp);   // avgSpread: Version 184 (± um den aktuellen Ø)
+  else if (pl0 && id !== 'P' && opp === 'P' && state.mode === 'nsd' && pl0.avg) pl = stepUp(state, pl0, inst);   // Version 301
   let staged = applyStage(perf(pl), sf);
   if (id !== 'P') return staged;
   if (state.mode === 'nsd') {                         // Energie unter 20 %: Leistung bricht ein (je Leg mehr)
