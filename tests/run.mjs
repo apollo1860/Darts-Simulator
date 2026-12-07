@@ -915,7 +915,7 @@ test('New Star Darts: Manager, Fitnesstrainer, Sponsoren, Ziele, Interview, Sais
   assert.equal(s.goals.year, 2027); assert.ok(s.seasonReport && s.weekly);
 });
 
-test('New Star Darts: Tourcard verloren → Last Chance (Q-School), sonst Karriereende', async () => {
+test('New Star Darts: Tourcard verloren → Last Chance (Q-School), sonst weiter über Challenge Tour (Version 295)', async () => {
   const N = await import('../js/nsd.js');
   const { shownTo, eventsInWeek: evw } = await import('../js/calendar.js');
   const mk = () => { const s = N.newNsdCareer({ first: 'Benny', last: 'Buchse', nation: 'DE', age: 18, slot: 1, seed: 14 }); s.player.cardUntil = 2026; return s; };
@@ -927,9 +927,12 @@ test('New Star Darts: Tourcard verloren → Last Chance (Q-School), sonst Karrie
   const qs = evw(s, 2027, 2).filter(e => e.cat === 'qschool');
   assert.ok(qs.length && qs.every(e => shownTo(s, e)) && eventStatus(s, qs[0]).playable);
   assert.ok(!evw(s, 2027, 2).some(e => ['challenge', 'local'].includes(e.cat) && shownTo(s, e)));
-  // nicht gespielt → nach KW 2 Karriereende
+  // nicht gespielt → nach KW 2 kein Karriereende mehr (Version 295), sondern Challenge Tour/Q-School offen
   s.lifeEvent = null; nextWeek(s);
-  assert.equal(s.ended, true); assert.equal(s.lastChance, null);
+  assert.ok(!s.ended); assert.equal(s.lastChance, null); assert.ok(s.openTour);
+  assert.ok(evw(s, 2027, 11).some(e => e.cat === 'challenge' && shownTo(s, e)), 'Challenge Tour offen');
+  { const o = JSON.parse(JSON.stringify(s)); o.ended = true; migrate(o); assert.ok(!o.ended && o.openTour, 'altes automatisches Karriereende aufgehoben');
+    o.ended = true; o.flags.selfEnded = true; migrate(o); assert.ok(o.ended, 'selbst beendet bleibt beendet'); }
   // Mit neuer Karte → weiter
   const t = mk(); t.date.week = 52; nextWeek(t); t.date.week = 2;
   ET.awardCard(t, 'P', 2028, 'Q-School 2027'); t.lifeEvent = null; nextWeek(t);

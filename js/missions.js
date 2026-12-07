@@ -212,7 +212,7 @@ export const MISSIONS = [
     },
     check(s) {
       const y = NSD_START.year + 1;
-      if (s.ended) return 'lost';
+      if (s.ended || (s.date.year > y && !s.lastChance && s.player.tour !== 'tour' && s.date.week > 2)) return 'lost';   // Version 295: ohne Karte nach der Last Chance
       if (s.date.year > y && !s.lastChance && s.player.tour === 'tour' && (s.player.cardUntil ?? 0) > y) return 'won';
       return null;
     },

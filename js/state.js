@@ -273,6 +273,9 @@ export function migrate(s) {
     if (q && (s.date.week < 24 || (s.date.week === 24 && !played))) { delete q.wcTeams; delete q.wcod; }   // World Cup dieses Jahres neu zusammenstellen (alle Tourcard-Nationen, weltweit, mit Spielerinnen)
     (s.flags ??= {}).v285 = true;
   }
+  if (s.mode === 'nsd' && s.ended && !s.flags?.selfEnded && !(s.mission && !s.mission.free)) {   // Version 295: automatisches Karriereende (Kartenverlust) rückgängig – weiter über Challenge Tour/Q-School
+    s.ended = false; s.openTour = true; s.player.tour = s.player.tour === 'tour' ? 'tour' : 'none';
+  }
   if (s.mode === 'nsd' && !s.flags?.v209cards) { if (s.date.year === 2026) keep128(s); (s.flags ??= {}).v209cards = true; }   // Version 209: 129 → 128 Holder (Rosney ohne Karte)
   return s;
 }

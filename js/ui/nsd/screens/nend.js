@@ -1,4 +1,4 @@
-// Karriereende (Tourcard verloren, Last Chance verpasst): Bilanz und zurück ins Hauptmenü
+// Karriereende (Version 295: nur noch selbst gewählt über Optionen): Bilanz und zurück ins Hauptmenü
 import { esc } from '../../../util.js';
 import { card } from '../frame.js';
 import { rankOf } from '../../../rankings.js';

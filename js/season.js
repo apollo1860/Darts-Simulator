@@ -115,9 +115,10 @@ export function lastChanceCheck(state) {
     cardArticle(state, 'back');
     return;
   }
-  state.ended = true;
-  addNews(state, 'info', '🏁 Karriereende', 'Ohne Tourcard ist deine Profikarriere vorbei.');
-  cardArticle(state, 'end');
+  // Version 295: kein automatisches Karriereende mehr – ohne Karte geht es über Challenge Tour und Q-School weiter (beenden nur selbst)
+  state.openTour = true; (state.flags ??= {}).noCard = state.date.year;
+  addNews(state, 'info', '⚠️ Ohne Tourcard', 'Die Last Chance ist verpasst. Du spielst weiter über die Challenge Tour und die Q-School – die Top 2 der Challenge Tour und die Q-School bringen eine neue Tourcard. Beenden kannst du deine Karriere jederzeit selbst (Optionen).');
+  cardArticle(state, 'nocard');
 }
 
 // Jahresabschluss (vor dem Jahreswechsel)

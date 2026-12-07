@@ -82,7 +82,8 @@ export function cardArticle(state, kind, rank) {
   const { n, sn } = names(state);
   if (kind === 'lost') return publish(state, '⚠️', 'TOURCARD', `${sn} verliert die Tourcard`, `Platz ${rank} der Order of Merit reicht nicht. ${n} bleibt nur die Q-School im Januar – die allerletzte Chance.`);
   if (kind === 'back') return publish(state, '🎉', 'Q-SCHOOL', `Comeback! ${sn} zurück auf der Tour`, `Unter größtem Druck holt sich ${n} die Tourcard zurück. Die Karriere geht weiter.`);
-  return publish(state, '🏁', 'KARRIEREENDE', `${sn} verabschiedet sich von der Tour`, `Ohne Tourcard endet die Profikarriere von ${n}. Danke für die Momente auf der Bühne.`);
+  if (kind === 'nocard') return publish(state, '⚠️', 'CHALLENGE TOUR', `${sn} muss zurück auf die Challenge Tour`, `Ohne Tourcard geht es für ${n} über die Challenge Tour und die Q-School weiter. Aufgeben? Keine Option.`);   // Version 295
+  return publish(state, '🏁', 'KARRIEREENDE', `${sn} verabschiedet sich von der Tour`, `${n} beendet die Profikarriere. Danke für die Momente auf der Bühne.`);
 }
 
 // Premier League: Aufstellung zum Jahreswechsel (lineup = Nachnamen nach PDC-Rang, invited = Spieler dabei)
