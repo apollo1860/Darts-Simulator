@@ -7,7 +7,6 @@ import { LOCAL_PLAYERS, DEV_PLAYERS, DEV_AT_CT_LEVEL, NATION_FIXES, NAME_FIXES, 
 import { SECONDARY } from '../data/secondary.js';
 import { scaleSponsorPay, dropSponsor180 } from '../data/sponsorsreal.js';
 import { DARTS, STARTER_DART } from '../data/gear.js';
-import { createRival } from './rival.js';
 import { DEFAULT_REGION } from '../data/regions.js';
 import { START_BUDGET, seasonFinance } from './finance.js';
 import { addNews } from './news.js';
@@ -52,8 +51,7 @@ export function newCareer({ name, nation, hand, age = 16, region = DEFAULT_REGIO
     rankings: { years: {} },
     ended: false,
   };
-  seedRankings(state, rng, year);
-  createRival(state, rng);
+  seedRankings(state, rng, year);   // Version 294: kein Rivale mehr (wuchs mit dir mit und landete auf Platz 1)
   seasonFinance(state, year);
   seasonStats(state, year);
   state.finance.tx.unshift({ year, week, text: 'Startkapital', amount: START_BUDGET, cat: 'start' });
@@ -158,8 +156,8 @@ export function migrate(s) {
     const x = s.world.players[`L${i + 1}`];
     if (x) { x.name = name; x.nation = nation; }
   });
-  // v9 → v10: Rivale
-  if (!s.rival) createRival(s);
+  // Version 294: Rivale entfernt – bestehender Rivale tritt still zurück (keine Duelle/News mehr)
+  if (s.rival) { const r = s.world?.players?.[s.rival.id]; if (r) Object.assign(r, { tier: 'retired', cardUntil: null, cardVia: null }); s.rival = null; }
   // v10 → v11: Dev Tour schwächer (−4 Ø, außer CT-Listen-Spieler), schwacher fiktiver Pool für CT/Dev
   if ((s.version ?? 1) < 11 && !freshWorld) {
     const r = new RNG(s.rng), keep = new Set(DEV_AT_CT_LEVEL), devNames = new Set(DEV_PLAYERS.map(x => x[0]));

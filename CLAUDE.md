@@ -38,7 +38,7 @@ js/matchEngine.js       Schnellsimulation (aufnahmebasiert) · js/matchState.js 
 js/throwModel.js        KI-Dart (σ aus Average), Zielkreis/Linien fürs eigene Werfen · js/board.js Scheibe, Checkouts
 js/obstruction.js       Einsteckwinkel, verbaute Felder, Bouncer, Robin Hood · js/moments.js Spielmomente
 js/articles.js          Zeitungsartikel · js/news.js Feed · js/history.js Titel/Bilanzen · js/form.js Bühne/Selbstvertrauen
-js/player.js            Attribute (Perzentile), Average-Kurve · js/rival.js Rivale · js/decisions.js Checkout-Skripte
+js/player.js            Attribute (Perzentile), Average-Kurve · js/rival.js (Rivale, seit Version 294 entfernt – nur Altlast) · js/decisions.js Checkout-Skripte
 js/finance.js           Kostenfunktionen (nur Altmodus/Tests) · js/util.js Formatierung · js/rng.js Zufall
 js/ui/nsd/              Oberfläche: frame.js (Bausteine), crowd.js, relbars.js, msToast.js, settings.js, art/ (Shop-Grafiken), screens/
 data/                   players, secondary (Nebentouren), tournaments (Kalender/Formate), gear, accessories, lifestyle, lifeevents,

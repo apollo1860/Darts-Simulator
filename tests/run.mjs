@@ -50,7 +50,7 @@ test('Neue Karriere: Startwerte', () => {
   assert.deepEqual(b.player.attrs, { sco: 80, fin: 60, men: 60, foc: 60, cal: 65 });   // max. 25 Bonuspunkte
   assert.deepEqual(Object.keys(s.player.attrs), ['sco', 'fin', 'men', 'foc', 'cal']);
   assert.equal(s.player.avgReal, null); // kein vorgegebener Average
-  assert.equal(Object.keys(s.world.players).length, 128 + 92 + 97 + 50 + 63 + 1 + 90 + 350 + 6 + 19 + 25 + 4 + 2 + 1);   // Version 291: + Irina Armstrong · Version 246: − doppelter Jonathon Heron · Version 234: + Jack Nankervis (JDC, im Startjahr dieses Tests schon 16) ·   // Version 232: + 13 Nebentour, + 4 CT (E…) ·   // Version 203: + Zehra Gemi, Merve Hummel (JDC 2027) · Version 194: + 11 Nordafrika · Version 192: + 10 CDLC · Version 190: + 30 Polen · Version 189: + 12 China · Version 188: + 16 südliches Afrika · Version 187: + 15 Inder · Version 185: + 25 Super-League-Spieler · Version 184: + Tergel Khurelkhuu (JDC, 16 in 2027) · Version 183: Asien 53 · Version 182: Osteuropa 46 · Version 181: Radek Szagański nur noch Challenge Tour · Version 161: + Silvia Lindner · Version 101: 91 Spielerinnen, Noa-Lynn in der Challenge Tour   // + ehem. Holder (Version 96) + JDC-Talente ab 16 (2027: Cook, Lawrie, Dopfer) + Rivale + schwacher Pool + Nebentouren (7 × 8)
+  assert.equal(Object.keys(s.world.players).length, 128 + 92 + 97 + 50 + 63 + 1 + 90 + 350 + 6 + 19 + 25 + 4 + 2 + 1 - 1);   // Version 294: − Rivale · Version 291: + Irina Armstrong · Version 246: − doppelter Jonathon Heron · Version 234: + Jack Nankervis (JDC, im Startjahr dieses Tests schon 16) ·   // Version 232: + 13 Nebentour, + 4 CT (E…) ·   // Version 203: + Zehra Gemi, Merve Hummel (JDC 2027) · Version 194: + 11 Nordafrika · Version 192: + 10 CDLC · Version 190: + 30 Polen · Version 189: + 12 China · Version 188: + 16 südliches Afrika · Version 187: + 15 Inder · Version 185: + 25 Super-League-Spieler · Version 184: + Tergel Khurelkhuu (JDC, 16 in 2027) · Version 183: Asien 53 · Version 182: Osteuropa 46 · Version 181: Radek Szagański nur noch Challenge Tour · Version 161: + Silvia Lindner · Version 101: 91 Spielerinnen, Noa-Lynn in der Challenge Tour   // + ehem. Holder (Version 96) + JDC-Talente ab 16 (2027: Cook, Lawrie, Dopfer) + Rivale + schwacher Pool + Nebentouren (7 × 8)
   // Start 2027: 64 verlängert + 33 neu 2026 + 4 CT/Dev-2026 = 101 Karten, Rest in der Q-School
   assert.equal(playersOfTier(s, 'tour').length, 101);
   assert.ok(playersOfTier(s, 'dev').every(p => p.age <= 23));
@@ -548,28 +548,11 @@ test('WDF-Opens: nur ohne Karte, Reise 400/1.000 €, Preisgeld, kompletter Abla
   assert.ok(boosts.size >= 3);                                                                      // Boost zufällig
 });
 
-test('Rivale: gleich alt, ähnliche Stärke, Duelle, Bilanz, hält mit, Migration', () => {
-  const s = newCareer({ name: 'R', nation: 'DE', hand: 'R', seed: 71, bonus: { sco: 25 } });
-  const r = RV.rivalOf(s);
-  assert.ok(r && r.age === 16 && r.nation === 'DE' && r.tier === 'dev' && r.name !== 'R');
-  assert.ok(Math.abs(overall(r.attrs) - overall(s.player.attrs)) <= 6, `${overall(r.attrs)} vs ${overall(s.player.attrs)}`);
-  let met = 0, inField = 0;
-  for (let w = 0; w < 30; w++) {
-    const e = eventsInWeek(s, s.date.year, s.date.week).find(x => x.cat === 'local');
-    if (e && !s.week.blocked) { enterEvent(s, e.id); if (s.activeEvent.rounds[0].matches.some(m => m.a === r.id || m.b === r.id)) inField++; simulateRest(s); closeEvent(s); }
-    nextWeek(s);
-  }
-  met = s.rival.w + s.rival.l;
-  assert.ok(inField >= 6 && inField <= 20, 'im Feld ' + inField);
-  assert.equal(s.rival.meetings.length, met);
-  if (met) assert.ok(s.news.some(n => n.title.includes('Rivale')));
-  // Jahresende: Rivale zieht Richtung Spielerniveau
-  s.player.attrs = { sco: 90, fin: 90, men: 90, foc: 90, cal: 90 };
-  const before = r.avg;
-  RV.rivalYearEnd(s, new RNG(3), 2027);
-  assert.ok(r.avg > before + 4, `${before} → ${r.avg}`);
-  const old = JSON.parse(JSON.stringify(s)); delete old.rival; delete old.world.players.R1; old.version = 9;
-  migrate(old); assert.ok(old.rival && RV.rivalOf(old));
+test('Version 294: kein Rivale mehr – neue Karrieren ohne, alter Rivale tritt beim Laden zurück', () => {
+  const s = newCareer({ name: 'R', nation: 'DE', hand: 'R', seed: 71 });
+  assert.ok(!s.rival && !RV.rivalOf(s) && !s.world.players.R1);
+  const old = JSON.parse(JSON.stringify(s)); old.world.players.R1 = { id: 'R1', name: 'Darren Cooper', nation: 'ENG', tier: 'tour', avg: 103, rival: true, attrs: {} }; old.rival = { id: 'R1', w: 3, l: 1, meetings: [] };
+  migrate(old); assert.ok(!old.rival && old.world.players.R1.tier === 'retired', 'alter Rivale zurückgetreten');
 });
 
 test('Auswahl Turnieranzahl (CT) + Host-Nation-Qualifier → ET-Hauptfeld', () => {
@@ -646,12 +629,11 @@ test('Qualifier: fehlende Spieler → fiktive Amateure (nicht zu stark)', async 
   assert.equal(e.region.length, 2); assert.equal(Object.values(e).flat().length, 48);
 });
 
-test('Startalter wählbar: Erfahrung, Rivale, Dev-Tour', async () => {
+test('Startalter wählbar: Erfahrung, Dev-Tour', async () => {
   const PL = await import('../js/player.js');
   const a = newCareer({ name: 'A', nation: 'DE', hand: 'R', seed: 70, age: 24 });
   assert.equal(a.player.age, 24); assert.equal(a.player.exp, PL.startExp(24)); assert.equal(PL.startExp(24), 0);
   assert.equal(PL.startExp(16), -4); assert.equal(PL.startExp(30), 3);
-  assert.equal(a.world.players.R1.age, 24); assert.equal(a.world.players.R1.tier, 'challenge');
   assert.equal(newCareer({ name: 'B', nation: 'DE', hand: 'R', seed: 70, age: 99 }).player.age, 60);   // begrenzt (16–60)
   assert.equal(newCareer({ name: 'C', nation: 'DE', hand: 'R', seed: 70 }).player.age, 16);
 });
