@@ -26,12 +26,12 @@ export const nsd = true;
 const VISIT_MS = 1300, DART_MS = 1000;
 const BOGEY = new Set([169, 168, 166, 165, 163, 162, 159]);
 const KIND = { match: 'MATCHDARTS', decider: 'ENTSCHEIDUNGSLEG', break: 'BREAK-CHANCE', finish: 'CHECK-CHANCE', scoring: 'SCORING-AUFNAHME', nine: '9-DARTER MÖGLICH', fish: '170 – BIG FISH', din: 'DOUBLE-IN' };   // Version 171: Spielszenen ohne Symbole
-const HELP = '<p><b>Spielmomente</b> 🎲: Etwa alle ein bis zwei Matches passiert ein Zwischenfall (rutschiger Dart, Zwischenruf, Blitzlicht …). Du wählst eine von zwei Optionen – jede kann mit gleicher Chance gut oder schlecht ausgehen. Dein Wurf (und die Simulation) wird für einige Aufnahmen besser oder schlechter; Fans, Manager und Sponsoren können dauerhaft etwas mitbekommen.</p><p>Bei Schlüsselmomenten wirfst du selbst: Ziel antippen (oder Vorschlag nehmen), dann mit dem grünen Knopf unten zweimal stoppen. Die Zoom-Hilfe beim Checken schaltest du am Board mit „🔍 Zoom“ an oder aus. Der Dart landet irgendwo im Kreis – je besser deine Fähigkeiten, desto kleiner der Kreis. Druck (Matchdarts, Entscheidungsleg) vergrößert ihn.</p><p><b>Einsteckwinkel:</b> Steckende Darts deiner Aufnahme verbauen mit ihrem Flight das Feld darüber (roter Streifen). Je steiler dein Winkel, desto länger der Schatten. Wer ein verbautes Feld stur weiter anspielt, streut mehr (größerer Kreis) und riskiert Bouncer – besser das Feld wechseln.</p>';
+const HELP = '<p><b>Spielmomente</b> 🎲: Etwa alle ein bis zwei Matches passiert ein Zwischenfall (rutschiger Dart, Zwischenruf, Blitzlicht …). Du wählst eine von zwei Optionen – jede kann mit gleicher Chance gut oder schlecht ausgehen. Dein Wurf (und die Simulation) wird für einige Aufnahmen besser oder schlechter; Fans, Manager und Sponsoren können dauerhaft etwas mitbekommen.</p><p>Bei Schlüsselmomenten wirfst du selbst: Ziel antippen (oder Vorschlag nehmen), dann mit dem grünen Knopf unten zweimal stoppen. Die Zoom-Hilfe beim Checken schaltest du am Board mit „🔍 Zoom“ an oder aus. Der Dart landet irgendwo im Kreis – je besser deine Fähigkeiten, desto kleiner der Kreis. Druck (Matchdarts, Entscheidungsleg) vergrößert ihn.</p><p><b>Tempo</b>: gelb langsam, grün normal, rot schnell. <b>Einsatz</b>: 1 Herz spart Energie (weniger Spielszenen), 3 Herzen bringen mehr Spielszenen, kosten aber mehr Energie.</p><p><b>Einsteckwinkel:</b> Steckende Darts deiner Aufnahme verbauen mit ihrem Flight das Feld darüber (roter Streifen). Je steiler dein Winkel, desto länger der Schatten. Wer ein verbautes Feld stur weiter anspielt, streut mehr (größerer Kreis) und riskiert Bouncer – besser das Feld wechseln.</p>';
 let ui = null;
 // Einsatz (Version 107): 1 ❤ gelb, 2 ❤ orange (Standard), 3 ❤ rot – mehr Einsatz = mehr Spielszenen, aber mehr Energieverbrauch
 const effIcon = e => `<span class="nsd-eff e${e}">${['', '💛', '🧡🧡', '❤️❤️❤️'][e]}</span>`;
 // Tempo (Version 296): 1 langsam (gelb, × 1,6 Zeit), 2 mittel (grün, Standard), 3 schnell (rot, ⅓ Zeit) – auf dem Gerät gemerkt
-const SPEED_MULT = [1, 1.6, 1, 1 / 3], SPEED_TXT = ['', '🐢 Langsames Tempo.', 'Normales Tempo.', '⚡ Schnelles Tempo.'];
+const SPEED_MULT = [1, 1.6, 1, 1 / 3];
 const speedOf = () => [1, 2, 3].includes(getSettings().speed) ? getSettings().speed : 2;
 const speedIcon = n => nicon(`ff${n}`);
 function paintSpeed(btn, n) {
@@ -87,14 +87,13 @@ function bindBar() {
   };
   q('#l-fast').onclick = e => {
     ui.speed = ui.speed % 3 + 1; setSetting('speed', ui.speed);
-    paintSpeed(e.currentTarget, ui.speed); say(SPEED_TXT[ui.speed]);
+    paintSpeed(e.currentTarget, ui.speed);   // Version 297: ohne Hinweis-Toast
   };
   paintSpeed(q('#l-fast'), ui.speed);
   q('#l-eff').onclick = e => {
     const n = effortOf(ui.live) % 3 + 1;
     setEffort(ui.s, n); ui.app.save();
     e.currentTarget.querySelector('.ic').innerHTML = effIcon(n);
-    say(['', '💛 Wenig Einsatz: weniger Spielszenen, spart Energie.', '🧡 Normaler Einsatz.', '❤️ Voller Einsatz: mehr Spielszenen, kostet mehr Energie.'][n]);
   };
   q('#l-end').onclick = async () => {
     if (ui?.aim) return;
