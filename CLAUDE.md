@@ -24,6 +24,7 @@ js/nsd.js               Spielermodell: Fähigkeiten, Star-Status, Energie, Note,
 js/skilltrain.js        Training/Minispiele, Einstufung, Formverlust + Altersabbau, Getränke, Darts-/Zubehör-Shop
 js/career.js            Manager, Fitnesstrainer, Sponsoren, Interviews, Dilemmas, Saisonziele, Saisonbericht, Auszeichnungen
 js/missions.js          Missionen (Aufbau/Ziel/Fortschritt je Mission, Slot 'M', missionCheck)
+js/autosim.js           Karriere simulieren: Bot spielt Wochen automatisch (autoSimWeek, simTarget, canAutoSim)
 js/life.js              Lifestyle-Shop, Wartung, Zufriedenheit, Erholung, Ereignis-Karten, Partner/Hochzeit, Meilensteine
 js/injury.js            Verletzungen (Rücken/Kopf/Zahn, schwere Rückenschmerzen = Ausfall-Woche)
 js/season.js            nextWeek(): Hintergrundturniere, Jahreswechsel (Tourcards, Entwicklung, Rücktritte), News
@@ -43,7 +44,7 @@ data/                   players, secondary (Nebentouren), tournaments (Kalender/
                         achievements, team, walkons.txt (Walk-on-Songs), talk/talkmore/talkloss (Interviews), dilemmas, moments, sponsorsreal, controversial, names, nations, regions, prizemoney
 tests/run.mjs           Regressionstests (Node) · tests/nsdCareer.mjs Bot spielt N Saisons (`node tests/nsdCareer.mjs 6 1 0.6`) · weitere Kalibrierskripte
 ```
-- Router: Screen-Module mit `export const nsd = true`; Screens u. a. `title`, `slots`, `missions`, `missionstart`, `missionend`, `newprofile`, `intro`, `placement`, `hub` (Status), `skills`, `trainlevels`, `minigame`, `life`, `lifestyle`, `lifeevent`, `dilemma`, `league`, `calendar`, `tour` (Titelträger), `stats`, `week`, `event` (Lobby), `live`, `matchstats`, `interview`, `weekly`, `season`, `goals`, `team`, `sponsors`, `accessories`, `drinks`, `drinkbonus`, `walkon`, `darts`, `achievements`, `news`, `editor`, `careerEnd`.
+- Router: Screen-Module mit `export const nsd = true`; Screens u. a. `title`, `slots`, `missions`, `missionstart`, `missionend`, `newprofile`, `intro`, `placement`, `hub` (Status), `skills`, `trainlevels`, `minigame`, `life`, `lifestyle`, `lifeevent`, `dilemma`, `league`, `calendar`, `tour` (Titelträger), `stats`, `week`, `event` (Lobby), `live`, `matchstats`, `interview`, `weekly`, `season`, `goals`, `team`, `sponsors`, `accessories`, `drinks`, `drinkbonus`, `walkon`, `darts`, `achievements`, `news`, `editor`, `careerEnd`, `autosim`.
 - Speicher: `localStorage['newStarDarts.slot.N']`, Auto-Save nach jeder Woche/jedem Turnier. **Spielstand klein halten** (`pruneSave`): Preisgeld nur 3 Jahre, Titelträger und Felder (`state.qual`) nur Vorjahr + aktuelles Jahr, Platzierungen aller Spieler (`state.placements`, Ranglisten-Pop-up) aktuelles Jahr + Vorjahr.
 - Buttons Weiter/✔/Zurück immer über `arrowIcon()`/`checkIcon()` (SVG), nie Emoji. **Icons generell eigene SVGs statt Emojis** (Nutzerwunsch): `icon(name)` aus `js/ui/nsd/icons.js` (in Screens als `nicon` importiert; neue Icons dort im Stil der NSS-Vorlage ergänzen: realistische Clip-Art, weicher Glanz, dünne farbverwandte Konturen). Emojis in Texten/Daten werden automatisch über `js/ui/nsd/emoji.js` (`EMOJI`-Zuordnung, MutationObserver) zu Icons – neue Emojis dort zuordnen (Lifestyle-Emojis ohne Icon → kleine Shop-Grafik). Fans = jubelnde Silhouetten (`fans`), kein Schal. **Flaggen bleiben Emojis.**
 
@@ -58,6 +59,7 @@ tests/run.mjs           Regressionstests (Node) · tests/nsdCareer.mjs Bot spiel
 
 ## Woche & Energie
 - „Weiter“ → `nextWeek`: Hintergrundturniere, Wochen-Update (Energie, Sponsoren, News), Ereignisse.
+- **Simulieren** (Wochenansicht, nicht in Missionen): bis Saisonende / 1 / 3 Jahre, Bot spielt alles (Turniere, Training Erfolg 0,6, Bier, Beziehungspflege, zufällige Antworten, normale Sponsoren), kauft nichts; Fortschritt Woche für Woche, abbrechbar; ≈ 2–3,5 s je Jahr.
 - Energie: Woche +40 + Immobilie + Fitnesstrainer + Zufriedenheits-Anteil (`weeklyEnergy`). Match −(3 + 1 × Legs) %, max. 30 %, Floor-Turniere × 0,75; Einsatz 1–3 Herzen im Liveticker (1 ❤: Energie × 0,3, kaum Szenen, simulierte Aufnahmen −5…−10 Ø). Unter 20 %: kein Selbstwerfen, wachsender Malus. Training kostet 51 % (`TRAIN_ENERGY`); mitten im Turnier (noch nicht ausgeschieden, `inTournament`) kein Training und keine Beziehungspflege. Getränke füllen auf 100 %; zu viel in einer KW (zufällige Grenze 4–10) → nächste KW verkatert (−20 auf alle trainierbaren Fähigkeiten, `p.hangover`; vorher kein Hinweis).
 - **Verletzungen** (`js/injury.js`): ~5 %/Woche (+3 % bei Energie < 30 %, + ab 35 Jahren, × 0,7 mit Fitnesstrainer, 4 Wochen Abklingzeit); sofort −50 % Energie, 1–2 Wochen, Erholung × 0,4, Attribut-Abzug (Ø ≈ −3…−5), größerer Zielkreis/schnelleres Zielkreuz. **Schwere Rückenschmerzen** (18 % der Rückenverletzungen): `state.week.blocked` – keine Turniere und kein Training in dieser Woche; Premier League kampflos (Freilos für den Gegner), World Cup mit Nachrücker.
 

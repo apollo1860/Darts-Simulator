@@ -3711,4 +3711,15 @@ test('New Star Darts v289: Meilensteine – Star-Status-Plus nach Schwierigkeit'
   assert.ok(s.player.star.level > lvl0 || s.player.star.xp > xp0, 'Star-Status steigt'); assert.ok(got.every(a => s.achievements[a.id].pts >= 1));
 });
 
+test('New Star Darts v290: Karriere simulieren (Bot spielt automatisch)', async () => {
+  const N = await import('../js/nsd.js'), A = await import('../js/autosim.js');
+  const s = N.newNsdCareer({ first: 'Sim', last: 'Bot', nation: 'DE', seed: 5 }); s.player.assessed = true;
+  const t = A.simTarget(s, 'season'); assert.deepEqual(t, { year: 2027, week: 1 }); assert.ok(A.canAutoSim(s));
+  const m0 = s.stats.career.matches ?? 0, rng = new RNG({ s: 3 });
+  for (let i = 0; i < 20 && !A.simDone(s, t); i++) assert.ok(A.autoSimWeek(s, rng));
+  assert.deepEqual([s.date.year, s.date.week], [2026, 23]); assert.ok((s.stats.career.matches ?? 0) > m0, 'Matches gespielt');
+  assert.ok(!s.interview && !s.lifeEvent && !s.dilemma && !s.activeEvent, 'nichts offen');
+  s.mission = { status: 'active' }; assert.ok(!A.canAutoSim(s), 'nicht in Missionen');
+});
+
 console.log(`\n${n} Tests ok`);

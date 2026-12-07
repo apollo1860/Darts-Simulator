@@ -27,6 +27,7 @@ import * as minigame from './ui/nsd/screens/minigame.js';
 import * as placement from './ui/nsd/screens/placement.js';
 import * as practice from './ui/nsd/screens/practice.js';
 import * as missions from './ui/nsd/screens/missions.js';
+import * as autosim from './ui/nsd/screens/autosim.js';
 import * as missionstart from './ui/nsd/screens/missionstart.js';
 import * as missionend from './ui/nsd/screens/missionend.js';
 import { missionCheck } from './missions.js';
@@ -53,7 +54,7 @@ import * as accessories from './ui/nsd/screens/accessories.js';
 
 const SCREENS = { title, menu: title, slots, options, welcome, newprofile, intro, hub: status, skills, life, league,
   week: tourweek, event: tourevent, live, matchstats, news: newsfeed, trainlevels, minigame, placement, practice, missions, missionstart, missionend, drinks, drinkbonus, walkon, darts, lifestyle, lifeevent, dilemma,
-  achievements, goals, weekly, season, interview, calendar: schedule, tour: titles, stats: nstats, careerEnd: nend, team: nteam, sponsors: nsponsors, editor, accessories };
+  achievements, goals, weekly, season, interview, calendar: schedule, tour: titles, stats: nstats, careerEnd: nend, team: nteam, sponsors: nsponsors, editor, accessories, autosim };
 const NO_STATE = ['title', 'menu', 'slots', 'options', 'welcome', 'newprofile', 'practice', 'minigame', 'missions', 'missionstart'];
 // Container je Screen: NSD-Screens randlos, alte Screens im bisherigen Layout
 const wrap = (scr, html, style = '') => {
