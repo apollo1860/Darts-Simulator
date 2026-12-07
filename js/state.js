@@ -13,6 +13,7 @@ import { START_BUDGET, seasonFinance } from './finance.js';
 import { addNews } from './news.js';
 import { seedRankings, pruneSave, orderOfMerit } from './rankings.js';
 import { keep128 } from './nsd.js';
+import { packSave, unpackSave, LZ_PREFIX } from './lz.js';
 
 export const VERSION = 12;   // v12: New Star Darts (neuer Speicher-Schlüssel, alte Darts-Career-Stände bleiben unberührt)
 export const SLOTS = [1, 2, 3];
@@ -71,17 +72,26 @@ const store = () => (typeof localStorage !== 'undefined' ? localStorage : null);
 
 export function saveGame(state) {
   state.savedAt = Date.now();
-  try { store()?.setItem(KEY(state.slot), JSON.stringify(state)); return true; }
+  try { store()?.setItem(KEY(state.slot), packSave(JSON.stringify(state))); return true; }   // Version 293: komprimiert
   catch (e) { console.error('Speichern fehlgeschlagen', e); return false; }
 }
 
 export function loadGame(slot) {
   try {
     const raw = store()?.getItem(KEY(slot));
-    return raw ? migrate(JSON.parse(raw)) : null;
+    return raw ? migrate(JSON.parse(unpackSave(raw))) : null;
   } catch (e) { console.error('Laden fehlgeschlagen', e); return null; }
 }
 
+// Version 293: alte, unkomprimierte Spielstände einmalig komprimieren (macht Platz im Browser-Speicher)
+export function compactSlots() {
+  const st = store(); if (!st) return 0;
+  let n = 0;
+  for (const slot of [...SLOTS, 'M']) {
+    try { const raw = st.getItem(KEY(slot)); if (raw && !raw.startsWith(LZ_PREFIX)) { st.setItem(KEY(slot), packSave(raw)); n++; } } catch (e) { console.error('Komprimieren fehlgeschlagen', e); }
+  }
+  return n;
+}
 export function deleteSlot(slot) { try { store()?.removeItem(KEY(slot)); } catch { /* egal */ } }
 
 // Kurzinfo je Slot fürs Menü

@@ -8,7 +8,7 @@ import { starMeter, frame, header, meter, starIcon, heartIcon, coin, bar, bindHe
 import { icon as nicon } from '../icons.js';
 
 export const nsd = true;
-const HELP = `<p><b>Ranglisten</b>: Order of Merits, Premier League, Spielplan. <b>Fähigkeit</b>: deine Werte und das Training. <b>Leben</b>: Beziehungen, Lifestyle, Erfolge. <b>Spielen</b>: die Turniere dieser Woche.</p>
+const HELP = `<p><b>Ranglisten</b>: Order of Merits, Premier League, Spielplan. <b>Fähigkeit</b>: deine Werte und das Training. <b>Leben</b>: Beziehungen, Lifestyle, Erfolge. <b>Spielen</b>: die Turniere dieser Woche. <b>⏩</b>: Karriere bis zu einer gewählten Woche simulieren.</p>
   <p>Unter 20 % Energie bist du nicht match-fit: Du wirfst keine Schlüsselmomente mehr selbst und spielst immer schlechter.</p>
   <p><b>Verletzungen</b> (Rücken, Kopf, Zahn) kosten sofort 50 % Energie und halten 1–2 Wochen: mehr Streuung, unruhigeres Zielkreuz, schwächere Aufnahmen und kaum Erholung. Ganz selten sind Rückenschmerzen so schlimm, dass du in dieser Woche kein Turnier melden oder spielen kannst. Überspielt (unter 30 % Energie) und ab 35 Jahren passiert es öfter, ein Fitnesstrainer senkt das Risiko.</p>`;
 
@@ -51,7 +51,7 @@ export function render(app) {
         <div class="nsd-dark">${esc(p.gear?.name ?? 'Brass Dart 9 g')}</div>
       </div>
     </div>
-    <div class="nsd-pager"><button data-go="goals">◀ 🎯 Ziele</button><button data-go="stats">📋 Statistik</button><button data-go="editor">🛠️</button><button data-go="calendar">Spielplan 🗓️ ▶</button></div>
+    <div class="nsd-pager"><button data-go="goals">◀ 🎯 Ziele</button><button data-go="stats">📋 Statistik</button><button data-go="editor">🛠️</button><button data-go="simsetup" title="Karriere simulieren">⏩ Sim</button><button data-go="calendar">Spielplan 🗓️ ▶</button></div>
     <div class="nsd-strip"><span>Jahr ${yearNo}</span><span class="mid">${s.date.year}</span><span class="r">KW ${s.date.week}</span></div>`,
     bottom: bar([
       { go: 'league', icon: nicon('ranks'), label: 'Ranglisten' },

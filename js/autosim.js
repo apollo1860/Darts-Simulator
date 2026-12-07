@@ -105,6 +105,8 @@ export function autoSimWeek(s, rng = new RNG(s.rng), o = simDefaults()) {
   return true;
 }
 // Ziel (Jahr, Woche): 'season' = bis zum Ende der laufenden Saison (KW 1 des Folgejahres), sonst n Jahre
-export const simTarget = (s, mode) => (mode === 'season' ? { year: s.date.year + 1, week: 1 } : { year: s.date.year + mode, week: s.date.week });
+// Version 293: Ziel frei wählbar ({year, week}), 'season' = KW 1 des Folgejahres, Zahl = n Jahre
+export const simTarget = (s, mode) => (mode && typeof mode === 'object' ? { year: +mode.year, week: +mode.week } : mode === 'season' ? { year: s.date.year + 1, week: 1 } : { year: s.date.year + mode, week: s.date.week });
+export const SIM_MAX_YEARS = 10;
 export const simDone = (s, t) => s.ended || s.date.year > t.year || (s.date.year === t.year && s.date.week >= t.week);
 export const simWeeksLeft = (s, t) => Math.max(0, (t.year - s.date.year) * 52 + t.week - s.date.week);

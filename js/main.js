@@ -1,5 +1,5 @@
 // Bootstrap & Router
-import { saveGame } from './state.js';
+import { saveGame, compactSlots } from './state.js';
 import { toast, modal } from './ui/components.js';
 import { flushMilestones } from './ui/nsd/msToast.js';
 import { animateMeters } from './ui/nsd/frame.js';
@@ -28,6 +28,7 @@ import * as placement from './ui/nsd/screens/placement.js';
 import * as practice from './ui/nsd/screens/practice.js';
 import * as missions from './ui/nsd/screens/missions.js';
 import * as autosim from './ui/nsd/screens/autosim.js';
+import * as simsetup from './ui/nsd/screens/simsetup.js';
 import * as missionstart from './ui/nsd/screens/missionstart.js';
 import * as missionend from './ui/nsd/screens/missionend.js';
 import { missionCheck } from './missions.js';
@@ -54,7 +55,7 @@ import * as accessories from './ui/nsd/screens/accessories.js';
 
 const SCREENS = { title, menu: title, slots, options, welcome, newprofile, intro, hub: status, skills, life, league,
   week: tourweek, event: tourevent, live, matchstats, news: newsfeed, trainlevels, minigame, placement, practice, missions, missionstart, missionend, drinks, drinkbonus, walkon, darts, lifestyle, lifeevent, dilemma,
-  achievements, goals, weekly, season, interview, calendar: schedule, tour: titles, stats: nstats, careerEnd: nend, team: nteam, sponsors: nsponsors, editor, accessories, autosim };
+  achievements, goals, weekly, season, interview, calendar: schedule, tour: titles, stats: nstats, careerEnd: nend, team: nteam, sponsors: nsponsors, editor, accessories, autosim, simsetup };
 const NO_STATE = ['title', 'menu', 'slots', 'options', 'welcome', 'newprofile', 'practice', 'minigame', 'missions', 'missionstart'];
 // Container je Screen: NSD-Screens randlos, alte Screens im bisherigen Layout
 const wrap = (scr, html, style = '') => {
@@ -111,6 +112,7 @@ root.addEventListener('click', e => {
 
 window.app = app; // Debug
 installEmojiSwap();   // Version 170: Emojis → eigene Icons (Flaggen bleiben)
+try { compactSlots(); } catch { /* egal */ }   // Version 293: alte Spielstände komprimieren (Speicher voll)
 app.go('title');
 
 // Feste Anzeige: Pinch-Zoom (iOS-Gesten, Mehrfach-Berührung) und Verschieben der Seite unterbinden

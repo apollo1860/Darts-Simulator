@@ -3731,4 +3731,13 @@ test('New Star Darts v290: Karriere simulieren (Bot spielt automatisch)', async 
   assert.ok((u.player.darts ?? []).filter(id => id !== 'brass9').length <= 2, 'Darts höchstens alle 16 Wochen');
 });
 
+test('New Star Darts v293: Spielstände komprimiert, Simulationsziel frei wählbar', async () => {
+  const Z = await import('../js/lz.js'), N = await import('../js/nsd.js'), A = await import('../js/autosim.js');
+  const s = N.newNsdCareer({ first: 'Zip', last: 'Pack', nation: 'DE', seed: 7 }), j = JSON.stringify(s), z = Z.packSave(j);
+  assert.ok(z.startsWith(Z.LZ_PREFIX) && z.length * 4 < j.length, `mind. 4× kleiner: ${j.length} → ${z.length}`);
+  assert.equal(Z.unpackSave(z), j); assert.equal(Z.unpackSave(j), j, 'alte Spielstände unverändert lesbar');
+  for (const t of ['', 'ä★🎯\u0000', 'abababababab']) assert.equal(Z.unpackSave(Z.packSave(t)), t);
+  assert.deepEqual(A.simTarget(s, { year: 2027, week: 20 }), { year: 2027, week: 20 }); assert.equal(A.simWeeksLeft(s, { year: 2027, week: 20 }), 69);
+});
+
 console.log(`\n${n} Tests ok`);

@@ -297,12 +297,15 @@ body.nsd-on .toast { font-family: var(--nsd-font); font-weight: 700; }
 .nsd-ev .nsd-btn .lb { font-size: 1.15rem; }
 .nsd-ev-why { font-size: .85rem; font-weight: 700; color: #ffd6d6; max-width: 110px; text-align: right; }
 .nsd-ev-why [data-watch] { display: block; margin: 6px 0 0 auto; min-height: 38px; padding: 0 12px; font-size: 1rem; }   /* Version 272: WM zuschauen */
-.nsd-sim-btn { display: block; width: calc(100% - 16px); margin: 8px auto; min-height: 48px; }   /* Version 290: Karriere simulieren */
+.nsd-sim-when { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 8px 0; }   /* Version 293: Simulation planen */
+.nsd-sim-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px; }
+.nsd-sim-quick .nsd-btn { min-height: 44px; font-size: 1rem; }
+.nsd-sim-span { text-align: center; font-weight: 700; font-size: 1rem; padding: 0 8px 6px; text-shadow: var(--nsd-shadow); }
 .nsd-sim-info { font-size: 1.05rem; }
-.nsd-sim-opts { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; text-align: left; }
-.nsd-sim-opt { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; }
+.nsd-sim-opts { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; padding: 0 12px; text-align: left; }
+.nsd-sim-opt { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; text-shadow: var(--nsd-shadow); }
 .nsd-sim-opt input { width: 22px; height: 22px; accent-color: #29e60e; }
-.nsd-sim-note { font-size: .85rem; opacity: .85; }   /* Version 292 */
+.nsd-sim-note { font-size: .85rem; opacity: .85; padding: 0 12px 8px; text-shadow: var(--nsd-shadow); }   /* Version 292 */
 .nsd-coin .nsd-star.sm, .nsd-star.sm { width: 22px; height: 22px; }
 
 .nsd-vs { display: grid; grid-template-columns: 1fr 56px 1fr; align-items: center; gap: 6px; padding: 14px 10px; text-shadow: var(--nsd-shadow); }
