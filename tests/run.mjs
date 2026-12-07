@@ -758,8 +758,9 @@ test('New Star Darts: Training, Einstufung, Formverlust, Getränke, Darts', asyn
   const s = N.newNsdCareer({ first: 'Benny', last: 'Buchse', nation: 'DE', age: 18, slot: 1, seed: 11 });
   const p = s.player;
   // Level-Parameter
-  assert.equal(T.scoringMin(1), 40); assert.equal(T.scoringMin(14), 108); assert.equal(T.scoringMin(15), 117); assert.equal(T.scoringMin(20), 146);   // Version 303: ab L15 schwerer
-  assert.equal(T.finishDarts(14), 3); assert.equal(T.finishDarts(15), 2); assert.equal(T.finishDarts(20), 2);
+  assert.equal(T.scoringMin(1), 40); assert.equal(T.scoringMin(20), 140);
+  assert.equal(T.levelSpeed(14), 1); assert.ok(Math.abs(T.levelSpeed(15) - 1.07) < 1e-9 && Math.abs(T.levelSpeed(20) - 1.42) < 1e-9);   // Version 304: ab L15 schnelleres Zielkreuz
+  assert.ok(Math.abs(T.trainAim(30, 30, 20, 'sco').freq / T.trainAim(30, 30, 10, 'sco').freq - 1.42) < 1e-9 && T.trainAim(30, 30, 20, 'sco').radius === T.trainAim(30, 30, 10, 'sco').radius);
   assert.equal(new Set(T.FIN_TARGETS).size, 20); assert.equal(T.finishTarget(20), 'BULL');
   assert.equal(T.calcTime(1), 20); assert.equal(T.calcTime(20), 20);
   assert.equal(T.memoryPreview(1), 3); assert.ok(T.memorySwaps(20) > T.memorySwaps(1) && T.memorySwapMs(20) < T.memorySwapMs(1));
@@ -2112,7 +2113,7 @@ test('New Star Darts v89: in jedem Leg mindestens eine eigene Spielszene – auc
 test('New Star Darts v89: Training wie im Spiel (Kreis aus aktueller Fähigkeit, gleiche Linien) und Tempo-Steigerung je Richtungswechsel', async () => {
   const TM = await import('../js/throwModel.js'), T = await import('../js/skilltrain.js'), MS_ = await import('../js/matchState.js');
   // Training = Spiel: Kreis nur aus der Fähigkeit, Linien nur aus dem Fokus, unabhängig vom Level
-  for (const L of [1, 7, 20]) { const a = T.trainAim(33, 40, L); assert.equal(a.radius, TM.circleRadius(33) * TM.MATCH_CIRCLE); assert.equal(a.amp, TM.lineParams(40).amp); assert.equal(a.freq, TM.lineParams(40).freq); }
+  for (const L of [1, 7, 14]) { const a = T.trainAim(33, 40, L); assert.equal(a.radius, TM.circleRadius(33) * TM.MATCH_CIRCLE); assert.equal(a.amp, TM.lineParams(40).amp); assert.equal(a.freq, TM.lineParams(40).freq); }
   const at = { sco: 85 + 15 / 60 * 33, fin: 100, men: 90, foc: 87.5 + 12.5 / 60 * 40, cal: 90, exp: 0 };   // Version 302: Scoring-Skala 85 + 15/60
   const cp = TM.circleParams(at, MS_.createMatch({ legs: 3 }, 0), 0, 'T20');          // Spiel ohne Druck/Ausdauer
   assert.equal(T.trainAim(33, 40, 1, 'sco').radius, TM.scoCircleRadius(33) * TM.MATCH_CIRCLE);

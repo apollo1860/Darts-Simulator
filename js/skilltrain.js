@@ -14,11 +14,13 @@ export const pointsFor = attempt => (attempt >= 1 && attempt <= ATTEMPTS ? ATTEM
 const lvl = L => Math.max(1, Math.min(SKILL_LEVELS, L));
 
 // ---- Level-Parameter der Minispiele ----
-// Scoring: Mindestpunktzahl einer Aufnahme (L1 40 … L14 108) – Version 303: ab L15 schwerer (L15 117 · 123 · 129 · 134 · 140 · L20 146 statt 114 … 140)
-export const HARD_FROM = 15;
-export const scoringMin = L => (lvl(L) < HARD_FROM ? Math.round(40 + (lvl(L) - 1) * 100 / 19) : Math.round(117 + (lvl(L) - 15) * 5.8));
-// Finishing: Darts je Versuch – Version 303: ab L15 nur noch 2 statt 3
-export const finishDarts = L => (lvl(L) >= HARD_FROM ? 2 : 3);
+// Scoring: Mindestpunktzahl einer Aufnahme (L1 40 … L20 140)
+export const scoringMin = L => Math.round(40 + (lvl(L) - 1) * 100 / 19);
+// Finishing: 3 Darts je Versuch
+export const finishDarts = () => 3;
+// Version 304 (statt höherer Mindestpunktzahl): Scoring/Finishing ab Level 15 schwerer über ein schnelleres Zielkreuz – +7 % Tempo je Level ab 15 (L15 × 1,07 … L20 × 1,42)
+export const HARD_FROM = 15, HARD_SPEED = 0.07;
+export const levelSpeed = L => (lvl(L) >= HARD_FROM ? 1 + HARD_SPEED * (lvl(L) - HARD_FROM + 1) : 1);
 // Finishing: je Level ein anderes Doppel (L20 = Bull)
 export const FIN_TARGETS = ['D20', 'D16', 'D10', 'D8', 'D18', 'D12', 'D4', 'D6', 'D14', 'D2', 'D19', 'D17', 'D3', 'D9', 'D11', 'D13', 'D7', 'D15', 'D5', 'BULL'];
 export const finishTarget = L => FIN_TARGETS[lvl(L) - 1];
@@ -61,8 +63,9 @@ export function validFinish(labels, rem) {
 
 // Aim-Parameter für Scoring/Finishing-Training: exakt wie im Spiel (Version 89, Nutzerwunsch) – Kreisgröße aus der aktuellen Fähigkeit
 // (`circleRadius`), Linien aus dem Fokus (`lineParams`), kein Level-Zuschlag; die Schwierigkeit der Level liegt in der Aufgabe selbst.
-export function trainAim(skill, focus, L, kind = 'fin') {   // L: nur noch für die Aufrufer-Signatur · kind 'sco': Scoring-Kurve (Version 302)
-  return { radius: Math.max(4, Math.min(36, kind === 'sco' ? scoCircleRadius(skill) : circleRadius(skill))) * matchCircle(skill), ...lineParams(focus) };   // Version 260/265: wie im Match (Aufschlag wächst mit der Fähigkeit)
+export function trainAim(skill, focus, L, kind = 'fin') {   // kind 'sco': Scoring-Kurve (Version 302) · L ab 15: schnelleres Zielkreuz (Version 304)
+  const lp = lineParams(focus);
+  return { radius: Math.max(4, Math.min(36, kind === 'sco' ? scoCircleRadius(skill) : circleRadius(skill))) * matchCircle(skill), ...lp, freq: lp.freq * levelSpeed(L) };   // Version 260/265: wie im Match (Aufschlag wächst mit der Fähigkeit)
 }
 
 // ---- Freischaltung ----
