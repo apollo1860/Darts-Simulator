@@ -42,7 +42,7 @@ export const SECONDARY = {
     ['Celine Menard', 'FR', null, 41.7], ['Lisa-Marie Killick', 'ENG', null, 41.58], ['Daniela Seele', 'DE', null, 41.4],
     ['Kirsten Eickler', 'DE', null, 41.0], ['Jessica Menard', 'FR', null, 40.66], ['Bianka Langendorf', 'DE', null, 40.56],
     ['Daniela Dambek', 'DE', null, 40.2], ['Diana Doerflinger', 'DE', null, 40.15], ['Lainey Webb', 'WAL', null, 39.71],
-    ['Nicole Porm', 'DE', null, 37.94]] },
+    ['Nicole Porm', 'DE', null, 37.94], ['Irina Armstrong', 'DE', 55, 70, [60, 80]]] },   // Version 291: Ø je Match 60–80
   // Version 183: Asian Tour nach Nutzerliste (50 Spieler, fester Ø); Xiaochen Zong, Kam Weng Chen, Nitin Kumar (alt) bleiben mit geschätztem Ø
   asia: { label: 'PDC Asian Tour', avgTop: 92, exact: true, players: [
     ['Haruki Muramatsu', 'JP', 48, 92], ['Ryuta Arihara', 'JP', 37, 91], ['Christian Perez', 'PH', 43, 91], ['Lourence Ilagan', 'PH', 47, 91],
