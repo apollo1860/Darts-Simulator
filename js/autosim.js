@@ -40,7 +40,7 @@ function finishEvent(s, rng) {
 function clearOpen(s, rng, o = simDefaults()) {
   answerAll(s, rng);
   if (s.lifeEvent) {
-    try { const v = L.lifeEventView(s), o = v.opts.find(x => !x.tired && x.cost <= (s.stars ?? 0)) ?? v.opts.at(-1); L.resolveLifeEvent(s, o.i, rng); } catch { s.lifeEvent = null; }
+    try { const v = L.lifeEventView(s), o = s.lifeEvent.id === 'walkondemand' ? v.opts[1] : v.opts.find(x => !x.tired && x.cost <= (s.stars ?? 0)) ?? v.opts.at(-1); L.resolveLifeEvent(s, o.i, rng); } catch { s.lifeEvent = null; }   // Version 298: Walk-on-Forderung lehnt der Bot ab (er wechselt keine Songs)
     if (s.shopping) L.endShopping(s);              // Shoppingtour: nichts kaufen
   }
   if (s.dilemma) { try { C.resolveDilemma(s, rng.int(0, 1), rng); } catch { s.dilemma = null; } }

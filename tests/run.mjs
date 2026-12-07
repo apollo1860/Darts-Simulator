@@ -3725,4 +3725,17 @@ test('New Star Darts v293: Spielstände komprimiert, Simulationsziel frei wählb
   assert.deepEqual(A.simTarget(s, { year: 2027, week: 20 }), { year: 2027, week: 20 }); assert.equal(A.simWeeksLeft(s, { year: 2027, week: 20 }), 69);
 });
 
+test('New Star Darts v298: Walk-on-Forderung (Ja → Wechsel, sonst −5; Nein −3)', async () => {
+  const N = await import('../js/nsd.js'), L = await import('../js/life.js');
+  const mk = () => { const s = N.newNsdCareer({ first: 'Walk', last: 'On', nation: 'DE', seed: 9 }); const p = s.player; p.walkon = { t: 'Song A', a: 'X', since: -99 }; p.rel.fans = 50; s.lifeEvent = { id: 'walkondemand', who: ['fans'] }; return s; };
+  let s = mk(); assert.ok(L.lifeEventView(s).text.includes('Song A') && L.lifeEventView(s).text.includes('Die Fans'));
+  let r = L.resolveLifeEvent(s, 0, new RNG({ s: 1 })); assert.ok(r.walkon && s.walkonDemand && s.player.rel.fans > 50, 'Ja: Zuwachs + Weiterleitung');
+  s.player.walkon.since = s.date.year * 52 + s.date.week; assert.equal(L.walkonWait(s), 0, 'mit Forderung sofort wechselbar');
+  L.setWalkon(s, { t: 'Song B', a: 'Y' }, new RNG({ s: 2 })); assert.equal(s.walkonDemand, null, 'erfüllt');
+  s = mk(); L.resolveLifeEvent(s, 0, new RNG({ s: 1 })); const f = s.player.rel.fans; s.date.week++; L.walkonDemandWeek(s);
+  assert.ok(s.player.rel.fans <= f - 4.9 && !s.walkonDemand && s.news[0].title.includes('nicht geändert'), 'nicht gewechselt → −5');
+  s = mk(); L.resolveLifeEvent(s, 1, new RNG({ s: 1 })); assert.equal(s.player.rel.fans, 47, 'Nein → −3'); assert.ok(!s.walkonDemand);
+  assert.deepEqual(L.walkonDemanders(s), ['fans']);
+});
+
 console.log(`\n${n} Tests ok`);

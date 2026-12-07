@@ -40,6 +40,11 @@ export const OLD_FRIENDS = ['Kalle', 'Rudi', 'Manni', 'Heinz', 'Olaf', 'Bernd', 
 export const LIFE_EVENTS = [
   { id: 'olddarts', special: true, icon: '🎯', text: 'Dein alter Darts-Kumpel {friend} hat gehört, dass es gerade gar nicht läuft. Er drückt dir seine kaum benutzten {darts} in die Hand: „Die haben mir damals Glück gebracht – nimm sie, keine Widerrede!“',
     opts: [{ label: 'Annehmen', friendDarts: true, out: 'Die alten Darts liegen erstaunlich gut in der Hand.' }] },
+  // Version 298: Walk-on-Forderung – {who} = wer fordert (1–2 Parteien), {song} = aktueller Walk-on (life.js rollLifeEvent/applyEffects)
+  { id: 'walkondemand', icon: '🎵', if: (p, s) => !!p.walkon && !s.walkonDemand && (s.date.year * 52 + s.date.week) - (p.walkonAsked ?? -99) >= 26,
+    text: '{who} {can} „{song}“ nicht mehr hören und {wants} sich einen neuen Walk-on-Song.',
+    opts: [{ label: 'Okay, ich suche einen neuen', walkonYes: true, out: 'Versprochen ist versprochen – such dir diese Woche einen neuen Walk-on aus.' },
+      { label: 'Nein, der Song bleibt', walkonNo: true, out: 'Du bleibst bei deinem Song. Begeistert ist davon niemand.' }] },
   { id: 'party', icon: '🎉', text: 'Deine Kumpels schmeißen eine Party und wollen dich unbedingt dabeihaben.',
     opts: [{ label: 'Hingehen', energy: -60, sat: 8, fans: 1, out: 'Lange Nacht, gute Laune.' },
       { label: 'Absagen', sat: -3, out: 'Die Jungs sind etwas enttäuscht.' }] },

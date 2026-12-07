@@ -1,6 +1,6 @@
 // Version 244: Walk-on-Song wählen (Liste data/walkons.txt wird erst hier geladen, nichts wird abgespielt)
 import { esc } from '../../../util.js';
-import { setWalkon, walkonWait, WALKON_WEEKS } from '../../../life.js';
+import { setWalkon, walkonWait, WALKON_WEEKS, demandWho } from '../../../life.js';
 import { frame, header, titleBand, bar, bindHead, checkIcon } from '../frame.js';
 import { toast, confirmDialog } from '../../components.js';
 import { icon as nicon } from '../icons.js';
@@ -15,6 +15,7 @@ export function render(app) {
     cls: 'fixed',
     body: `${header(p.name)}${titleBand('Walk-on')}
       <div class="nsd-walk-cur"><span class="ic">🎵</span><div>${p.walkon ? `<b>${esc(p.walkon.t)}</b><small>${esc(p.walkon.a)}</small>` : '<b>Noch kein Walk-on-Song</b>'}</div></div>
+      ${app.state.walkonDemand ? `<div class="nsd-walk-wait demand">${esc(demandWho(app.state, app.state.walkonDemand.who))} ${app.state.walkonDemand.who.length > 1 || ['fans', 'sponsors'].includes(app.state.walkonDemand.who[0]) ? 'warten' : 'wartet'} auf deinen neuen Song – bis Ende der Woche.</div>` : ''}
       ${wait ? `<div class="nsd-walk-wait">Neuer Walk-on erst in ${wait} ${wait === 1 ? 'Woche' : 'Wochen'} möglich.</div>` : ''}
       <input class="nsd-input nsd-walk-q" id="w-q" maxlength="40" placeholder="Titel oder Interpret …" autocomplete="off">
       <div class="nsd-scroll nsd-walk-list" id="w-list"><div class="nsd-walk-info">Lade Liste …</div></div>`,

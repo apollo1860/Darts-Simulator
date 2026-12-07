@@ -128,6 +128,11 @@ export function rollLifeEvent(state, rng) {
     Object.assign(state.lifeEvent, { acc: texts.indexOf(rng.pick(texts)), car: car?.id ?? null, skill: rng.pick(accidentSkills(p)), n: rng.int(1, 2) });
   }
   if (ev.id === 'borrow') { state.lifeEvent.who = rng.pick(borrowers(p, state)); state.lifeEvent.car = rng.pick(lendableCars(p)).id; }
+  if (ev.id === 'walkondemand') {                   // Version 298: 1 (75 %) oder 2 Parteien fordern einen neuen Walk-on
+    const pool = rng.shuffle(walkonDemanders(state));
+    state.lifeEvent.who = pool.slice(0, pool.length > 1 && rng.chance(0.25) ? 2 : 1);
+    p.walkonAsked = absWeek(state);
+  }
   return state.lifeEvent;
 }
 // ---- Version 281: Darts vom alten Kumpel (Formkrise) ----
@@ -165,7 +170,7 @@ export function lifeEventView(state) {
   if (!ev) return null;
   const p = { ...state.player, partnerName: le.name ?? state.player.partnerName, lover: le.lover, ...borrowCtx(state, le) };
   const paid = ev.opts.find(o => o.stars < 0), price = paid ? starPrice(-paid.stars, state.player.star.level) : 0;   // Preis im Text = Preis im Knopf
-  return { icon: ev.icon, text: fill(ev.text.replace('{accident}', accidentText(le)).replace('{friend}', le.friend ?? 'Kalle').replace('{darts}', le.darts ? `„${le.darts}“-Darts` : 'Darts'), p).replaceAll('{preis}', price), opts: ev.opts.map((o, i) => ({ i, label: fill(o.label, p), cost: o.stars < 0 ? starPrice(-o.stars, state.player.star.level) : 0,
+  return { icon: ev.icon, text: fill(ev.text.replace('{accident}', accidentText(le)).replace('{who}', le?.id === 'walkondemand' ? demandWho(state, le.who) : '{who}').replace('{wants}', demandPlural(le?.who) ? 'wünschen' : 'wünscht').replace('{can}', demandPlural(le?.who) ? 'können' : 'kann').replace('{song}', state.player.walkon?.t ?? 'dein Song').replace('{friend}', le.friend ?? 'Kalle').replace('{darts}', le.darts ? `„${le.darts}“-Darts` : 'Darts'), p).replaceAll('{preis}', price), opts: ev.opts.map((o, i) => ({ i, label: fill(o.label, p), cost: o.stars < 0 ? starPrice(-o.stars, state.player.star.level) : 0,
     energy: o.energy < 0 ? -o.energy : 0, tired: o.energy < 0 && (state.player.energy ?? 0) < -o.energy })) };
 }
 function accidentText(le) {
@@ -213,6 +218,11 @@ export function applyEffects(state, e) {
       bonus: Object.fromEntries(TRAINABLE.map(t => [t.key, v])), left: n });
     syncAttrs(p); out.push(`Alle Fähigkeiten +${v} für ${n} Matches`);
   }
+  if (e.walkonYes || e.walkonNo) {                    // Version 298: Walk-on-Forderung (Ja +3, Nein −3 je Partei)
+    const who = state.lifeEvent?.who ?? [], n = e.walkonYes ? WALKON_DEMAND.yes : -WALKON_DEMAND.no;
+    for (const k of who) out.push(`${demandLabel(state, k)} ${sign(walkonRel(p, k, n))}`);
+    if (e.walkonYes) state.walkonDemand = { who, song: walkonText(p.walkon), week: absWeek(state) };
+  }
   if (e.idle) { for (const t of TRAINABLE) p.idle[t.key] = 0; p.warned = {}; out.push('Trainingsrückstand weg'); }
   if (e.single) breakUp(state, false);
   return out;
@@ -236,6 +246,7 @@ export function resolveLifeEvent(state, idx, rng) {
   state.lastLifeEvent = le.id;
   state.lifeEvent = null;
   if (opt.shop) { startShopping(state); return { shop: true, text: '', changes }; }
+  if (opt.walkonYes) return { walkon: true, text: fill(text, { partnerName: p.partnerName ?? name, woman: p.woman }), changes };   // Version 298: weiter zum Walk-on-Fenster
   checkAchievements(state);
   return { text: fill(text, { partnerName: p.partnerName ?? name, woman: p.woman, lover: le.lover, ...borrowCtx(state, le) }), changes };
 }
@@ -287,6 +298,7 @@ export function lifeWeek(state, rng) {
   if (p.rel.partner > 0 && !(p.married && absWeek(state) % 2)) { addRel(p, 'partner', -1); if (p.rel.partner <= 0) breakUp(state); }   // verheiratet: nur jede 2. Woche −1
   upkeepWeek(state, rng);
   rollFriendDarts(state, rng);                                  // Version 281: vor der normalen Ereignis-Karte
+  walkonDemandWeek(state);                                      // Version 298: versprochener Walk-on-Wechsel?
   if (p.vacRegen > 0) p.vacRegen--;   // Version 242: Urlaubs-Erholung läuft ab
   const s = p.satisfaction ?? 50;
   p.satisfaction = Math.round(clamp(s + (satisfactionTarget(p) - s) * 0.08, 0, 100) * 10) / 10;   // langsam
@@ -338,7 +350,27 @@ export function parseWalkon(line) {   // am LETZTEN „ – “ trennen (Titel k
   return i > 0 ? { t: s.slice(0, i).trim(), a: s.slice(i + 3).trim() } : { t: s, a: '' };
 }
 export const walkonText = w => (w ? `${w.t}${w.a ? ` – ${w.a}` : ''}` : '');
-export const walkonWait = state => { const w = state.player.walkon; return w?.since != null ? Math.max(0, w.since + WALKON_WEEKS - absWeek(state)) : 0; };
+export const walkonWait = state => { const w = state.player.walkon; return state.walkonDemand ? 0 : w?.since != null ? Math.max(0, w.since + WALKON_WEEKS - absWeek(state)) : 0; };   // Version 298: Forderung → sofort wechselbar
+// ---- Version 298: Walk-on-Forderung (Ereignis) – Ja: +3 je Partei und Wechsel diese Woche; ohne Wechsel bis Wochenende −5; Nein: −3 ----
+export const WALKON_DEMAND = { yes: 3, no: 3, broken: 5 };
+export function walkonDemanders(state) {
+  const p = state.player, r = p.rel ?? {};
+  return ['fans', state.team?.manager && (r.manager ?? 0) > 0 ? 'manager' : null, p.partnerName && (r.partner ?? 0) > 0 ? 'partner' : null,
+    (state.nsdSponsors?.active?.length ?? 0) > 0 ? 'sponsors' : null].filter(Boolean);
+}
+const demandLabel = (state, k) => (k === 'partner' ? state.player.partnerName ?? partnerText('Deine Freundin', state.player) : k === 'manager' ? 'Dein Manager' : k === 'fans' ? 'Die Fans' : 'Deine Sponsoren');
+export const demandPlural = who => Array.isArray(who) && (who.length > 1 || ['fans', 'sponsors'].includes(who[0]));
+export const demandWho = (state, who = []) => (Array.isArray(who) ? who : []).map((k, i) => { const l = demandLabel(state, k); return i ? l.replace(/^(Dein|Deine|Die) /, m => m.toLowerCase()) : l; }).join(' und ');
+const walkonRel = (p, k, n) => { const b = p.rel[k] ?? 0; if (k === 'fans' && n > 0) addFans(p, n); else addRel(p, k, n); return Math.round(((p.rel[k] ?? 0) - b) * 10) / 10; };
+// Wochenende: Forderung angenommen, aber Song nicht geändert → Beziehung(en) −5
+export function walkonDemandWeek(state) {
+  const d = state.walkonDemand, p = state.player;
+  if (!d || absWeek(state) <= d.week) return;
+  state.walkonDemand = null;
+  if (walkonText(p.walkon) !== d.song) return;
+  const ch = d.who.map(k => `${demandLabel(state, k)} ${walkonRel(p, k, -WALKON_DEMAND.broken)}`);
+  addNews(state, 'info', `🎵 Walk-on nicht geändert`, `${demandWho(state, d.who)} ${d.who.length > 1 || ['fans', 'sponsors'].includes(d.who[0]) ? 'sind' : 'ist'} enttäuscht – du hattest einen neuen Song versprochen. ${ch.join(', ')}.`);
+}
 export function setWalkon(state, song, rng = new RNG(state.rng)) {
   const p = state.player, wait = walkonWait(state);
   if (!song?.t) throw new Error('Kein Song gewählt.');
@@ -347,5 +379,6 @@ export function setWalkon(state, song, rng = new RNG(state.rng)) {
   const n = rng.int(...WALKON_FANS), good = rng.chance(0.5), before = p.rel.fans ?? 0;
   if (good) addFans(p, n); else addRel(p, 'fans', -n);
   p.walkon = { t: song.t, a: song.a ?? '', since: absWeek(state) };
+  state.walkonDemand = null;                          // Version 298: Forderung erfüllt
   return { good, delta: Math.round(((p.rel.fans ?? 0) - before) * 10) / 10 };
 }
