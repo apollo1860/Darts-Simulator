@@ -1,6 +1,7 @@
 # STATUS – New Star Darts (ehem. Darts Career)
 
 ## Umbau zu New Star Darts (Etappen, Spezifikation in CLAUDE.md)
+- [x] **Version 299** – Walk-on-Forderung kommt immer nur von genau einer Partei (Fans, Manager, Freundin oder Sponsoren), nie von mehreren gleichzeitig.
 - [x] **Version 298** – Walk-on-Forderung (Ereignis-Karte, höchstens alle 26 Wochen, nur mit Walk-on): Fans, Manager, Freundin oder Sponsoren (1 Partei, 25 % zwei) können deinen Song nicht mehr hören. „Okay“ → je Partei +3 (Fans gebremst über `addFans`) und direkt ins Walk-on-Fenster (Wechsel trotz 4-Wochen-Sperre erlaubt, Hinweis „… wartet auf deinen neuen Song“); wird bis Wochenende nicht gewechselt, merkt das Spiel es → je Partei −5 + News. „Nein“ → je Partei −3 (`WALKON_DEMAND`, `walkonDemandWeek`, `state.walkonDemand`). Der Simulations-Bot lehnt ab. Die 50/50-Fanreaktion beim Wechsel bleibt.
 - [x] **Version 297** – Liveticker: kein Hinweis-Toast mehr beim Umschalten von Tempo oder Einsatz (der Knopf zeigt die Stufe); Erklärung steht jetzt in der Hilfe (?).
 - [x] **Version 296** – Tempo-Knopf im Liveticker mit 3 Stufen wie beim Einsatz: langsam (gelber Rahmen, 1 gelber Pfeil, Abläufe × 1,6), mittel (grün, 2 grüne Pfeile, Standard = bisheriges Normaltempo), schnell (rot, 3 rote Pfeile, ⅓ der Zeit). Tippen schaltet reihum, Hinweis als Toast; die Wahl wird auf dem Gerät gemerkt (`settings.speed`). Icons `ff1`/`ff2`/`ff3` (icons.js).

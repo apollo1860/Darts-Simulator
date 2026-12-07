@@ -128,9 +128,8 @@ export function rollLifeEvent(state, rng) {
     Object.assign(state.lifeEvent, { acc: texts.indexOf(rng.pick(texts)), car: car?.id ?? null, skill: rng.pick(accidentSkills(p)), n: rng.int(1, 2) });
   }
   if (ev.id === 'borrow') { state.lifeEvent.who = rng.pick(borrowers(p, state)); state.lifeEvent.car = rng.pick(lendableCars(p)).id; }
-  if (ev.id === 'walkondemand') {                   // Version 298: 1 (75 %) oder 2 Parteien fordern einen neuen Walk-on
-    const pool = rng.shuffle(walkonDemanders(state));
-    state.lifeEvent.who = pool.slice(0, pool.length > 1 && rng.chance(0.25) ? 2 : 1);
+  if (ev.id === 'walkondemand') {                   // Version 298/299: genau eine Partei fordert einen neuen Walk-on
+    state.lifeEvent.who = [rng.pick(walkonDemanders(state))];
     p.walkonAsked = absWeek(state);
   }
   return state.lifeEvent;
