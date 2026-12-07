@@ -70,6 +70,9 @@ export const perf = p => {
 // XP von Level L nach L+1 = 50·L·(1 + 2·((L−1)/99)²), auf 10 gerundet: 50, 100, 150 … L50 ≈ 3.750, L99 = 14.650
 // Summe bis Level 50 ≈ 76 Tsd. XP, bis Level 100 ≈ 491 Tsd. XP
 // Startalter 16–30 wählbar; ältere Starter bringen etwas Erfahrung mit (+1 je 2 Jahre über 16, max. +3)
+// Version 191/302: Scoring eigene Skala – Version 302 („erste Saison zu schwer, Saison 2 zu stark“): 0 Punkte = Attribut 85 (Start-Ø ≈ 84 statt 82),
+// 60 Punkte = 100 wie bisher (15/60 je Punkt statt 17/60). Hier definiert, damit nsd.js und throwModel.js dieselbe Skala nutzen.
+export const SCO_BASE = 85, SCO_PER_POINT = 15 / 60;
 export const START_AGES = [16, 60];
 export const startExp = (age = 16) => Math.min(EXP_MIN + Math.floor((age - 16) / 2), EXP_MIN + 7);
 

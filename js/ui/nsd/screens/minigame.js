@@ -112,7 +112,7 @@ function end(successAttempt, quit = false) {
 function aimGame() {
   const { key, level } = g, fin = key === 'fin';
   g.target = fin ? finishTarget(level) : 'T20';
-  g.prm = () => trainAim(g.skill(fin || g.target === 'BULL' || g.target[0] === 'D' ? 'fin' : 'sco'), g.skill('foc'), level);
+  g.prm = () => { const k = fin || g.target === 'BULL' || g.target[0] === 'D' ? 'fin' : 'sco'; return trainAim(g.skill(k), g.skill('foc'), level, k); };   // Version 302: Scoring-Kurve wie im Match
   g.el('#mg').innerHTML = `<div class="nsd-aim-stage" id="stage"><svg id="bsvg" viewBox="-200 -200 400 400">${boardSvg()}
       <path class="target-region" id="region" d=""/><g id="cross" class="crosshair"></g><!-- Version 286: gelber Zielkreis auch im Training entfernt -->
       <circle id="circ" class="nsd-circ" r="0" style="display:none"/>

@@ -11,7 +11,7 @@ import { DEFAULT_REGION } from '../data/regions.js';
 import { START_BUDGET, seasonFinance } from './finance.js';
 import { addNews } from './news.js';
 import { seedRankings, pruneSave, orderOfMerit } from './rankings.js';
-import { keep128 } from './nsd.js';
+import { keep128, syncAttrs } from './nsd.js';
 import { packSave, unpackSave, LZ_PREFIX } from './lz.js';
 
 export const VERSION = 12;   // v12: New Star Darts (neuer Speicher-Schlüssel, alte Darts-Career-Stände bleiben unberührt)
@@ -276,6 +276,7 @@ export function migrate(s) {
   if (s.mode === 'nsd' && s.ended && !s.flags?.selfEnded && !(s.mission && !s.mission.free)) {   // Version 295: automatisches Karriereende (Kartenverlust) rückgängig – weiter über Challenge Tour/Q-School
     s.ended = false; s.openTour = true; s.player.tour = s.player.tour === 'tour' ? 'tour' : 'none';
   }
+  if (s.mode === 'nsd' && s.player?.skills && !s.flags?.v302sco) { syncAttrs(s.player); (s.flags ??= {}).v302sco = true; }   // Version 302: neue Scoring-Skala (85 + 15/60 je Punkt)
   if (s.mode === 'nsd' && !s.flags?.v209cards) { if (s.date.year === 2026) keep128(s); (s.flags ??= {}).v209cards = true; }   // Version 209: 129 → 128 Holder (Rosney ohne Karte)
   return s;
 }

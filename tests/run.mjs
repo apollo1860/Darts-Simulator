@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 // Tour-Modus: Fähigkeit → Attribut (wie syncAttrs)
 const A = v => Math.round((87.5 + 12.5 / 60 * v) * 10) / 10;
-const AS = v => Math.round((83 + 17 / 60 * v) * 10) / 10;   // Version 191: Scoring-Skala (0 = 83 ≈ Ø 82)
+const AS = v => Math.round((85 + 15 / 60 * v) * 10) / 10;   // Version 191/302: Scoring-Skala (0 = 85 ≈ Ø 84)
 import { newCareer } from '../js/state.js';
 import { overall } from '../js/player.js';
 import { eventsInWeek } from '../js/calendar.js';
@@ -2112,9 +2112,10 @@ test('New Star Darts v89: Training wie im Spiel (Kreis aus aktueller Fähigkeit,
   const TM = await import('../js/throwModel.js'), T = await import('../js/skilltrain.js'), MS_ = await import('../js/matchState.js');
   // Training = Spiel: Kreis nur aus der Fähigkeit, Linien nur aus dem Fokus, unabhängig vom Level
   for (const L of [1, 7, 20]) { const a = T.trainAim(33, 40, L); assert.equal(a.radius, TM.circleRadius(33) * TM.MATCH_CIRCLE); assert.equal(a.amp, TM.lineParams(40).amp); assert.equal(a.freq, TM.lineParams(40).freq); }
-  const at = { sco: 87.5 + 12.5 / 60 * 33, fin: 100, men: 90, foc: 87.5 + 12.5 / 60 * 40, cal: 90, exp: 0 };
+  const at = { sco: 85 + 15 / 60 * 33, fin: 100, men: 90, foc: 87.5 + 12.5 / 60 * 40, cal: 90, exp: 0 };   // Version 302: Scoring-Skala 85 + 15/60
   const cp = TM.circleParams(at, MS_.createMatch({ legs: 3 }, 0), 0, 'T20');          // Spiel ohne Druck/Ausdauer
-  assert.ok(Math.abs(cp.radius - TM.circleRadius(33) * TM.MATCH_CIRCLE) < 1e-6 && Math.abs(cp.amp - TM.lineParams(40).amp) < 1e-6 && Math.abs(cp.freq - TM.lineParams(40).freq) < 1e-6, 'Spiel und Training liefern dieselben Parameter');
+  assert.equal(T.trainAim(33, 40, 1, 'sco').radius, TM.scoCircleRadius(33) * TM.MATCH_CIRCLE);
+  assert.ok(Math.abs(cp.radius - TM.scoCircleRadius(33) * TM.MATCH_CIRCLE) < 1e-6 && Math.abs(cp.amp - TM.lineParams(40).amp) < 1e-6 && Math.abs(cp.freq - TM.lineParams(40).freq) < 1e-6, 'Spiel und Training liefern dieselben Parameter');
   assert.equal(TM.Y_SPEED, 0.8);
   // Tempo: erste halbe Schwingung im Grundtempo, danach jede um ×1,1 schneller, höchstens ×2,5
   const f = 0.7;
@@ -3191,7 +3192,7 @@ test('New Star Darts v219: zu viel auf einmal getrunken (Grenze 4–10 je KW) �
   assert.ok(!T.drink(s, 'beer', rng).drunk);                                  // nur einmal
   assert.ok(p.hangoverNext && !p.hangover); assert.equal(p.attrs.sco, a0.sco);  // diese KW noch normal
   assert.ok(T.soberUp(p)); assert.ok(p.hangover && !p.hangoverNext);
-  assert.ok(p.attrs.sco < a0.sco - 5 && p.attrs.fin < a0.fin - 3 && p.attrs.men === a0.men);   // massiv, Mental unberührt
+  assert.ok(p.attrs.sco < a0.sco - 4.5 && p.attrs.fin < a0.fin - 3 && p.attrs.men === a0.men);   // massiv, Mental unberührt
   assert.ok(!T.soberUp(p)); assert.ok(!p.hangover); assert.equal(p.attrs.sco, a0.sco);         // danach normal
   const lims = new Set(); for (let i = 0; i < 200; i++) { p.drunk = null; p.hangoverNext = false; p.drinks.beer = 25; let k = 0; while (!T.drink(s, 'beer', rng).drunk) k++; lims.add(k + 1); }
   assert.equal(Math.min(...lims), 4); assert.equal(Math.max(...lims), 10);
@@ -3455,7 +3456,8 @@ test('New Star Darts v260: Match-Kreis größer, Bull nochmals größer', async 
   const TM = await import('../js/throwModel.js'), MS = await import('../js/matchState.js');
   const a = { sco: 95, fin: 95, foc: 90, men: 90, cal: 90, exp: 0 }, m = MS.createMatch({ legs: 3 }, 0);
   const t20 = TM.circleParams(a, m, 0, 'T20').radius, d20 = TM.circleParams(a, m, 0, 'D20').radius, bull = TM.circleParams(a, m, 0, 'BULL').radius;
-  assert.ok(Math.abs(t20 - TM.circleRadius((95 - 87.5) / (12.5 / 60)) * TM.MATCH_CIRCLE) < 1e-6, 'Kreis × 1,15');
+  assert.ok(Math.abs(t20 - TM.scoCircleRadius((95 - 85) / (15 / 60)) * TM.MATCH_CIRCLE) < 1e-6, 'Kreis × 1,15 (Version 302: Scoring-Kurve)');
+  assert.ok(Math.abs(d20 - TM.circleRadius((95 - 87.5) / (12.5 / 60)) * TM.MATCH_CIRCLE) < 1e-6, 'Doppel unverändert');
   assert.ok(Math.abs(bull / d20 - TM.BULL_CIRCLE) < 1e-9, 'Bull × 1,25 gegenüber Doppel');
 });
 

@@ -8,13 +8,13 @@ import { starArticle } from './articles.js';
 import { DARTS, STARTER_DART } from '../data/gear.js';
 import { setGoals, nameTeam } from './career.js';
 import { ANGLE_MIN, ANGLE_MAX, ANGLE_DEFAULT, clampAngle } from './obstruction.js';
-import { ratingForAvgExact, START_AGES } from './player.js';
+import { ratingForAvgExact, START_AGES, SCO_BASE, SCO_PER_POINT } from './player.js';
 import { TOUR_TOP64, TOUR_EXPIRING, TOUR_NEW_2026, CHALLENGE_PLAYERS, CT_FICTIONAL, DEV_PLAYERS, CT_FORMER, JDC_TALENTS, jdcStartAvg, NATION_FIXES, NAME_FIXES, WOMEN_ON_TOUR, SUPER_LEAGUE, SUPER_LEAGUE_SHIFT, tourSinceStart } from '../data/players.js';
 import { SECONDARY } from '../data/secondary.js';
 import { rankOf } from './rankings.js';
 
 // Version (Anzeige rechts oben im Titelbildschirm): bei JEDEM Push um 1 erhöhen (Nutzerwunsch)
-export const APP_VERSION = 301;
+export const APP_VERSION = 302;
 export const SKILL_MAX = 60, SKILL_LEVELS = 20;
 export const TRAINABLE = [
   { key: 'sco', label: 'Scoring', icon: '🎯' },
@@ -25,8 +25,8 @@ export const TRAINABLE = [
 export const SKILLS = [...TRAINABLE, { key: 'men', label: 'Mental', icon: '💪', star: true }];
 // Fähigkeit 0 ≈ knapp unter dem schwächsten Tourcard-Holder (Attribut 86,5, Holder ab ~87), 60 = Weltspitze (100)
 export const ATTR_BASE = 87.5, ATTR_PER_POINT = 12.5 / 60;
-// Version 191 (Nutzerwunsch): Scoring eigene Skala – 0 Punkte = Attribut 83 (Start-Average ≈ 82), 60 Punkte = 100 wie bisher
-export const SCO_BASE = 83, SCO_PER_POINT = 17 / 60;
+// Version 191/302: Scoring eigene Skala (SCO_BASE/SCO_PER_POINT in player.js: 0 Punkte = 85, 60 Punkte = 100)
+export { SCO_BASE, SCO_PER_POINT };
 const attrBase = key => (key === 'sco' ? [SCO_BASE, SCO_PER_POINT] : [ATTR_BASE, ATTR_PER_POINT]);
 export const STAR_MAX = 100;
 // Status-Faktor: Preisgelder UND Preise × (1 + 5 % je Stufe über 1)

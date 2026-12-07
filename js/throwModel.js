@@ -1,6 +1,6 @@
 // Wurfmodell (DOM-frei): KI-Würfe (Gauß-Streuung um das Ziel) und Parameter fürs manuelle Zielen
 import { targetPoint, scoreAt, suggestTarget, isDoubleLabel, labelValue, BOGEY, PLAN_CE } from './board.js';
-import { targetAverage, checkoutBase, calcError } from './player.js';
+import { targetAverage, checkoutBase, calcError, SCO_BASE, SCO_PER_POINT } from './player.js';
 import { wouldWinMatch, isDecider, dartsLeft, onDouble, needsIn } from './matchState.js';
 import { clamp } from './util.js';
 import { blockage, stability, SWITCH_AT, BLOCK_SIGMA, BOUNCE_P, BOUNCER, bounceChance, robinChance, ROBIN, deflect } from './obstruction.js';
@@ -131,6 +131,11 @@ const skillEq = v => (v - 87.5) / (12.5 / 60);
 // Version 267 (Nutzerwunsch): Startkreis kleiner, schrumpft dafür weniger – 12,6 mm bei 0 (im Match × 1,15 = 14,5) bis 8 mm bei 60 (× 1,15 = 9,2)
 // Version 268: anfangs schnell kleiner, gegen Ende nur noch minimal (konkav, Exponent 0,5): × 1,15 → 0: 14,5 · 15: 11,9 · 30: 10,8 · 45: 9,9 · 60: 9,2 mm
 export const CIRCLE_MAX = 12.6, CIRCLE_MIN = 8, CIRCLE_CURVE = 0.5;
+// Version 302 (Nutzerwunsch „Saison 1 zu schwer, Saison 2 plötzlich 110+“): Scoring-Kreis eigene Kurve auf der Scoring-Skala – gleichmäßiger Fortschritt:
+// × 1,15 → 0: 17,5 · 10: 16,5 · 20: 15,3 · 30: 13,9 · 40: 12,4 · 60: 9,2 mm (vorher im Match 19,5 bei 0 und schon 12,9 bei 20; eigene T20-Aufnahmen 113 → 120 → 142 statt 106 → 128 → 143)
+export const SCO_CIRCLE_MAX = 15.2, SCO_CIRCLE_CURVE = 1.2;
+export const scoCircleRadius = sk => (sk < 0 ? SCO_CIRCLE_MAX - 0.2 * sk : SCO_CIRCLE_MAX - (SCO_CIRCLE_MAX - CIRCLE_MIN) * Math.pow(Math.min(sk, 60) / 60, SCO_CIRCLE_CURVE));
+const scoSkillEq = v => (v - SCO_BASE) / SCO_PER_POINT;
 export const circleRadius = sk => (sk < 0 ? CIRCLE_MAX - 0.2 * sk : CIRCLE_MAX - (CIRCLE_MAX - CIRCLE_MIN) * Math.pow(Math.min(sk, 60) / 60, CIRCLE_CURVE));
 // Linien (Zielkreuz): Ausschlag und Grundtempo aus dem Fokus (Fähigkeit 0–60) – im Spiel UND im Training gleich (Version 89)
 export const lineParams = fk => ({ amp: clamp(40 - 0.25 * fk, 24, 50), freq: clamp(0.8 - 0.004 * fk, 0.55, 1.2) });
@@ -154,13 +159,13 @@ export const MATCH_CIRCLE_FULL = 30;
 export const matchCircle = () => MATCH_CIRCLE;   // Version 267: wieder konstant – die kleinere Startgröße steckt jetzt in CIRCLE_MAX
 export function circleParams(attrs, m, i, target) {
   const dbl = isDoubleLabel(target) || target === '25';
-  const sk = skillEq(dbl ? attrs.fin : attrs.sco), fk = skillEq(attrs.foc);
+  const sk = dbl ? skillEq(attrs.fin) : scoSkillEq(attrs.sco), fk = skillEq(attrs.foc);   // Version 302: Scoring auf eigener Skala
   const pf = pressureFactor(m, i, target, attrs.men, attrs.exp) * fatigueFactor(m, attrs.foc);
   const block = attrs.angle != null ? blockage(targetPoint(target), m.visit.tips, attrs.angle) : 0;   // verbautes Feld: größerer Kreis
   const k = attrs.angle != null ? stability(attrs.angle, dbl) * (1 + BLOCK_SIGMA * block) : 1;
   return {
     block,
-    radius: clamp(circleRadius(sk), CIRCLE_MIN, 36) * pf * k * matchCircle(sk) * (target === 'BULL' ? BULL_CIRCLE : 1),
+    radius: clamp(dbl ? circleRadius(sk) : scoCircleRadius(sk), CIRCLE_MIN, 36) * pf * k * matchCircle(sk) * (target === 'BULL' ? BULL_CIRCLE : 1),
     amp: lineParams(fk).amp,
     freq: lineParams(fk).freq * Math.sqrt(pf),
     pressure: pf > 1.05,
