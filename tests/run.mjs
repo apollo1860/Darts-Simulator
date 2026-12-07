@@ -3736,6 +3736,12 @@ test('New Star Darts v298: Walk-on-Forderung (Ja → Wechsel, sonst −5; Nein �
   assert.ok(s.player.rel.fans <= f - 4.9 && !s.walkonDemand && s.news[0].title.includes('nicht geändert'), 'nicht gewechselt → −5');
   s = mk(); L.resolveLifeEvent(s, 1, new RNG({ s: 1 })); assert.equal(s.player.rel.fans, 47, 'Nein → −3'); assert.ok(!s.walkonDemand);
   assert.deepEqual(L.walkonDemanders(s), ['fans']);
+  // Version 300: Walk-on-Wechsel → nach 2–4 Wochen Fokus ±1–2
+  const fo = N.skillValue(s.player, 'foc'); s.player.skills.foc = Array(20).fill(0); s.player.skills.foc[0] = 3; s.player.skills.foc[1] = 1; N.syncAttrs(s.player);
+  s.player.walkon.since = -99; L.setWalkon(s, { t: 'Song C', a: 'Z' }, new RNG({ s: 5 })); const wf = s.player.walkonFocus;
+  assert.ok(wf && Math.abs(wf.n) >= 1 && Math.abs(wf.n) <= 2 && wf.due - (s.date.year * 52 + s.date.week) >= 2 && wf.due - (s.date.year * 52 + s.date.week) <= 4);
+  assert.equal(L.walkonFocusWeek(s), null, 'noch nicht fällig'); s.date.week += 4; const v0 = N.skillValue(s.player, 'foc');
+  assert.equal(L.walkonFocusWeek(s), wf.n); assert.equal(N.skillValue(s.player, 'foc'), v0 + wf.n); assert.equal(s.player.walkonFocus, null); void fo;
 });
 
 console.log(`\n${n} Tests ok`);

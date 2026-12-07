@@ -25,7 +25,7 @@ export function render(app) {
 
 export function mount(root, app) {
   const s = app.state;
-  bindHead(root, app, `<p>Wähle deinen Walk-on-Song aus über 5.000 Titeln. Jeder Wechsel ist ein Risiko: Die Fans feiern den neuen Song – oder sie pfeifen ihn aus. Danach kannst du ${WALKON_WEEKS} Wochen nicht wechseln.</p>`);
+  bindHead(root, app, `<p>Wähle deinen Walk-on-Song aus über 5.000 Titeln. Jeder Wechsel ist ein Risiko: Die Fans feiern den neuen Song – oder sie pfeifen ihn aus. Danach kannst du ${WALKON_WEEKS} Wochen nicht wechseln. Nach ein paar Wochen merkst du außerdem, ob dir der Song liegt: Dein Fokus steigt oder sinkt leicht.</p>`);
   const list = root.querySelector('#w-list'), q = root.querySelector('#w-q');
   let shown = [];
   const draw = () => {

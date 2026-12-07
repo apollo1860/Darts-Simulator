@@ -298,6 +298,7 @@ export function lifeWeek(state, rng) {
   upkeepWeek(state, rng);
   rollFriendDarts(state, rng);                                  // Version 281: vor der normalen Ereignis-Karte
   walkonDemandWeek(state);                                      // Version 298: versprochener Walk-on-Wechsel?
+  walkonFocusWeek(state);                                       // Version 300: Walk-on wirkt auf den Fokus
   if (p.vacRegen > 0) p.vacRegen--;   // Version 242: Urlaubs-Erholung läuft ab
   const s = p.satisfaction ?? 50;
   p.satisfaction = Math.round(clamp(s + (satisfactionTarget(p) - s) * 0.08, 0, 100) * 10) / 10;   // langsam
@@ -350,6 +351,23 @@ export function parseWalkon(line) {   // am LETZTEN „ – “ trennen (Titel k
 }
 export const walkonText = w => (w ? `${w.t}${w.a ? ` – ${w.a}` : ''}` : '');
 export const walkonWait = state => { const w = state.player.walkon; return state.walkonDemand ? 0 : w?.since != null ? Math.max(0, w.since + WALKON_WEEKS - absWeek(state)) : 0; };   // Version 298: Forderung → sofort wechselbar
+// ---- Version 300: jeder Walk-on-Wechsel wirkt nach 2–4 Wochen zufällig auf den Fokus (+1–2 oder −1–2 Punkte), auch nach einer Forderung ----
+export const WALKON_FOCUS = [1, 2], WALKON_FOCUS_WEEKS = [2, 4];
+export function walkonFocusWeek(state) {
+  const p = state.player, f = p.walkonFocus;
+  if (!f || absWeek(state) < f.due) return null;
+  p.walkonFocus = null;
+  const arr = p.skills?.foc; if (!arr) return null;
+  let k = 0;
+  for (let j = 0; j < Math.abs(f.n); j++) {
+    if (f.n > 0) { const i = arr.findIndex(v => v < 3); if (i >= 0) { arr[i]++; k++; } } else if (removePoint(p, 'foc')) k++;
+  }
+  if (!k) return 0;
+  syncAttrs(p);
+  addNews(state, 'info', f.n > 0 ? `🎵 Dein Walk-on pusht dich: Fokus +${k}` : `🎵 Dein Walk-on bringt dich aus dem Rhythmus: Fokus −${k}`,
+    f.n > 0 ? `„${p.walkon?.t ?? 'Dein Song'}“ gibt dir auf dem Weg zur Bühne genau den richtigen Kick.` : `Mit „${p.walkon?.t ?? 'dem neuen Song'}“ findest du vor dem Match noch nicht in deinen Tunnel.`);
+  return f.n > 0 ? k : -k;
+}
 // ---- Version 298: Walk-on-Forderung (Ereignis) – Ja: +3 je Partei und Wechsel diese Woche; ohne Wechsel bis Wochenende −5; Nein: −3 ----
 export const WALKON_DEMAND = { yes: 3, no: 3, broken: 5 };
 export function walkonDemanders(state) {
@@ -379,5 +397,6 @@ export function setWalkon(state, song, rng = new RNG(state.rng)) {
   if (good) addFans(p, n); else addRel(p, 'fans', -n);
   p.walkon = { t: song.t, a: song.a ?? '', since: absWeek(state) };
   state.walkonDemand = null;                          // Version 298: Forderung erfüllt
+  p.walkonFocus = { due: absWeek(state) + rng.int(...WALKON_FOCUS_WEEKS), n: (rng.chance(0.5) ? 1 : -1) * rng.int(...WALKON_FOCUS) };   // Version 300: nach 2–4 Wochen Fokus ±1–2
   return { good, delta: Math.round(((p.rel.fans ?? 0) - before) * 10) / 10 };
 }
