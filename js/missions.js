@@ -1,7 +1,7 @@
 // New Star Darts (DOM-frei, Version 273): Missionen – feste Ausgangslagen mit Hintergrundgeschichte und klarem Ziel (statt freier Karriere).
 // Jede Mission baut ihren Spielstand selbst (teils mit vorab simulierter Saison), `missionCheck` prüft nach jeder Navigation Erfolg/Scheitern.
 // Laufende Mission liegt im eigenen Slot 'M'; Karriere-Missionen lassen sich nach Erfolg als normale Karriere weiterspielen.
-import { newNsdCareer, newRealCareer, realPlayers, realStartSkills, syncAttrs, TRAINABLE, SKILL_LEVELS, NSD_START, DROP_FOR_PLAYER } from './nsd.js';
+import { newNsdCareer, newRealCareer, realPlayers, realStartFor, realStartSkills, syncAttrs, TRAINABLE, SKILL_LEVELS, NSD_START, DROP_FOR_PLAYER } from './nsd.js';
 import { nextWeek } from './season.js';
 import { eventsInWeek, shownTo, findEvent } from './calendar.js';
 import { eventStatus, enterEvent, simulateRest, nextSub, closeEvent, newInstance, simulateRoundAI, nextRound, startManualMatch, playerMatch } from './tournaments.js';
@@ -293,8 +293,10 @@ export const MISSIONS = [
     goal: 'Gewinne mit deiner Nation den World Cup of Darts.',
     setup(form, seed) {
       const s = base(form, { age: 27, seed }), p = s.player;
-      setSkills(p, 30); setStar(p, 20); p.rel.fans = 45; s.stars = 150;
+      // Version 306: realer Profi → Startwerte wie bei einer neuen Karriere (`realStartFor`), fiktiv → überall 10; jeweils mindestens 10
+      const r = realOf(form), sk0 = r ? realStartFor(r) : { sco: 0, fin: 0, foc: 0, cal: 0, men: 0 }, sk = Object.fromEntries(Object.entries(sk0).map(([k, v]) => [k, Math.max(WC_MIN_SKILL, v)]));
       simulateUntil(s, NSD_START.year, WC_WEEK);
+      setSkills(p, sk); setStar(p, sk.men); p.rel.fans = 45; s.stars = 150; p.idle = {}; p.warned = {};   // nach der Vorab-Saison (kein Formverlust)
       const mates = Object.values(s.world.players).filter(x => x.nation === p.nation && x.tier !== 'retired' && !x.rival && !x.twinOf).sort((a, b) => b.avg - a.avg);
       let mate = mates[0];
       if (!mate) {                                                     // kein Landsmann im Pool → erfundener Amateur mit passendem Namen
@@ -327,7 +329,7 @@ export const MISSIONS = [
     },
   },
 ];
-export const WC_WEEK = 24, WC_MATE = { start: 65, range: [50, 80], step: 2, cap: 92 };
+export const WC_MIN_SKILL = 10, WC_WEEK = 24, WC_MATE = { start: 65, range: [50, 80], step: 2, cap: 92 };
 export const PLEITE = { goal: 250, block: 20, slow: 0.35 };   // Ziel kalibriert: passiver Bot ≈ 100 ★
 export const missionById = id => MISSIONS.find(m => m.id === id);
 

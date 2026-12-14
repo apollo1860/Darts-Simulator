@@ -3765,6 +3765,9 @@ test('New Star Darts v305: Mission „Für dein Land“ (World Cup) – Partner,
   assert.ok(t && t.nation === 'LU' && t.members.includes('P') && t.members.includes(mate.id) && Object.keys(MJ.wcTeams(s)).length === 40);
   assert.ok(mate.tier === 'amateur' && mate.avgRange[0] === 50 && mate.avgRange[1] === 80, 'erfundener Amateur Ø 50–80');
   assert.equal(s.activeEvent?.eventId, 'wcod'); assert.deepEqual([s.date.year, s.date.week], [2026, M.WC_WEEK]);
+  { const N = await import('../js/nsd.js'); for (const k of ['sco', 'fin', 'foc', 'cal']) assert.equal(N.skillValue(s.player, k), 10, `fiktiv ${k} = 10`); assert.equal(s.player.star.level, 10);   // Version 306
+    const r = M.startMission('worldcup', { real: 'Ricky Evans' }, 7), rs = N.realStartFor(N.realPlayers().find(x => x.name === 'Ricky Evans'));
+    for (const k of ['sco', 'fin', 'foc', 'cal']) assert.equal(N.skillValue(r.player, k), Math.max(10, rs[k]), `real ${k}`); assert.equal(r.player.star.level, Math.max(10, rs.men)); }
   s.stats.career.wins += 2; assert.equal(M.missionCheck(s), null); assert.deepEqual(mate.avgRange, [54, 84], 'Sieg → stärker');
   s = M.startMission('worldcup', { real: 'Luke Littler' }, 7);
   assert.equal(getPlayer(s, s.mission.mate).name, 'Luke Humphries', 'bester Landsmann, nicht der umbenannte Doppelgänger');
