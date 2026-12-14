@@ -3769,6 +3769,11 @@ test('New Star Darts v305: Mission „Für dein Land“ (World Cup) – Partner,
     const r = M.startMission('worldcup', { real: 'Ricky Evans' }, 7), rs = N.realStartFor(N.realPlayers().find(x => x.name === 'Ricky Evans'));
     for (const k of ['sco', 'fin', 'foc', 'cal']) assert.equal(N.skillValue(r.player, k), Math.max(10, rs[k]), `real ${k}`); assert.equal(r.player.star.level, Math.max(10, rs.men)); }
   s.stats.career.wins += 2; assert.equal(M.missionCheck(s), null); assert.deepEqual(mate.avgRange, [54, 84], 'Sieg → stärker');
+  { const N = await import('../js/nsd.js'), p = s.player, sc0 = N.skillValue(p, 'sco');   // Version 307: Formschub nach jedem Match, nie negativ
+    const g = M.wcGrowth(p, { w: 1, a: 92 }); assert.ok(g.includes('Scoring +9'), g); assert.equal(N.skillValue(p, 'sco'), sc0 + 9);
+    const v = N.skillValue(p, 'fin'); M.wcGrowth(p, { w: 0, a: 60 }); assert.equal(N.skillValue(p, 'fin'), v + 1, 'Niederlage: nie negativ, mind. +1');
+    s.form = [{ w: 1, a: 88 }]; s.stats.career.matches = s.mission.m0 + 1; const f0 = N.skillValue(p, 'fin'); M.missionCheck(s); assert.equal(N.skillValue(p, 'fin'), f0 + 8, 'nach dem Match automatisch');
+    M.missionCheck(s); assert.equal(N.skillValue(p, 'fin'), f0 + 8, 'nur einmal je Match'); }
   s = M.startMission('worldcup', { real: 'Luke Littler' }, 7);
   assert.equal(getPlayer(s, s.mission.mate).name, 'Luke Humphries', 'bester Landsmann, nicht der umbenannte Doppelgänger');
   ET.simulateRest(s); assert.ok(['won', 'lost'].includes(M.missionCheck(s)));

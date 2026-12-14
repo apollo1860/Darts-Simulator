@@ -290,7 +290,7 @@ export const MISSIONS = [
     // mit passendem Namen (Ø je Match 50–80), der mit jedem Sieg besser wird (+2 auf beide Grenzen, höchstens 92)
     id: 'worldcup', name: 'Für dein Land', kind: 'Match', icon: '🌍',
     story: 'World Cup of Darts in Frankfurt: zwei Spieler, eine Nation. Dein Land hat diesen Titel noch nie geholt – dieses Jahr soll es so weit sein. An deiner Seite steht der beste Spieler deiner Heimat. Und gibt es keinen, springt ein Amateur ein, der über sich hinauswachsen will.',
-    goal: 'Gewinne mit deiner Nation den World Cup of Darts.',
+    goal: 'Gewinne mit deiner Nation den World Cup of Darts. Jedes Match macht dich stärker – Siege und gute Averages am meisten.',
     setup(form, seed) {
       const s = base(form, { age: 27, seed }), p = s.player;
       // Version 306: realer Profi → Startwerte wie bei einer neuen Karriere (`realStartFor`), fiktiv → überall 10; jeweils mindestens 10
@@ -305,7 +305,7 @@ export const MISSIONS = [
       }
       wcForceTeam(s, mate.id);
       const fin = finish(s, this, form);
-      Object.assign(fin.mission, { mate: mate.id, w0: s.stats.career.wins ?? 0, bumped: 0 });
+      Object.assign(fin.mission, { mate: mate.id, w0: s.stats.career.wins ?? 0, bumped: 0, m0: s.stats.career.matches ?? 0, grown: 0 });
       addNews(s, 'info', `🌍 Team ${nationName(p.nation)}: du und ${mate.name}`, mate.avgRange ? `${mate.name} ist Amateur (Ø ${mate.avgRange[0]}–${mate.avgRange[1]}) – mit jedem Sieg wächst er über sich hinaus.` : `Gemeinsam mit ${mate.name} (Ø ${mate.avg}) holst du den Titel für ${nationName(p.nation)}.`);
       try { enterEvent(s, 'wcod'); } catch { /* Lobby über die Wochenansicht */ }
       return s;
@@ -318,6 +318,13 @@ export const MISSIONS = [
         const [lo, hi] = mate.avgRange, nh = Math.min(WC_MATE.cap, hi + WC_MATE.step), nl = Math.min(nh - 10, lo + WC_MATE.step);
         mate.avgRange = [nl, nh]; mate.avg = Math.round((nl + nh) / 2 * 10) / 10;
       }
+      // Version 307: eigene Fähigkeiten wachsen nach jedem Match (nur nach oben) – Sieg und guter Average bringen am meisten, der Zielkreis wird kleiner
+      const played = (s.stats.career.matches ?? 0) - (mi?.m0 ?? 0);
+      if (mi && played > (mi.grown ?? 0)) {
+        const fresh = (s.form ?? []).slice(0, Math.min(5, played - (mi.grown ?? 0))).reverse();
+        for (const f of fresh) { const g = wcGrowth(s.player, f); if (g) addNews(s, 'star', `📈 Formschub: ${g}`, f.w ? 'Der Sieg beflügelt dich – du wirfst immer sicherer.' : 'Trotz Niederlage: Du findest immer besser in dein Spiel.'); }
+        mi.grown = played;
+      }
       const i = s.activeEvent?.eventId === 'wcod' ? s.activeEvent : null;
       if (i?.done) return i.place === 'W' ? 'won' : 'lost';
       const r = s.results?.find(x => x.eventId === 'wcod' && x.year === NSD_START.year);
@@ -329,6 +336,20 @@ export const MISSIONS = [
     },
   },
 ];
+// Version 307: Formschub je Match in „Für dein Land“ – Sieg: Scoring/Finishing +6, Fokus/Rechnen +3; dazu je 4 Punkte Average über 80 +1 auf Scoring/Finishing (max. +4);
+// Niederlage: nur der Average-Bonus (mind. +1 Scoring/Finishing). Nie negativ, höchstens 60.
+export function wcGrowth(p, f) {
+  const avgBonus = Math.max(0, Math.min(4, Math.floor(((f?.a ?? 0) - 80) / 4)));
+  const add = f?.w ? { sco: 6 + avgBonus, fin: 6 + avgBonus, foc: 3, cal: 3 } : { sco: Math.max(1, avgBonus), fin: Math.max(1, avgBonus) };
+  const out = [];
+  for (const [k, n] of Object.entries(add)) {
+    const arr = p.skills?.[k]; if (!arr) continue;
+    let got = 0; for (let j = 0; j < n; j++) { const i = arr.findIndex(v => v < 3); if (i < 0) break; arr[i]++; got++; }
+    if (got) out.push(`${TRAINABLE.find(t => t.key === k)?.label ?? k} +${got}`);
+  }
+  syncAttrs(p);
+  return out.join(', ');
+}
 export const WC_MIN_SKILL = 10, WC_WEEK = 24, WC_MATE = { start: 65, range: [50, 80], step: 2, cap: 92 };
 export const PLEITE = { goal: 250, block: 20, slow: 0.35 };   // Ziel kalibriert: passiver Bot ≈ 100 ★
 export const missionById = id => MISSIONS.find(m => m.id === id);
