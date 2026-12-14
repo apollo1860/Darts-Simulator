@@ -163,6 +163,15 @@ function wcTeam(nat, two, score) {
     attrs: { sco: avg('sco'), fin: avg('fin'), men: avg('men'), foc: avg('foc'), cal: avg('cal') },
     exp: Math.round(((two[0].exp ?? 0) + (two[1].exp ?? 0)) / 2), strength: score(two[0]) + score(two[1]) };
 }
+// Version 305: Mission „Für dein Land“ – eigenes Nationalteam erzwingen (du + Partner); fehlt deine Nation, fliegt das schwächste Team raus
+export function wcForceTeam(state, partnerId) {
+  const q = qualOf(state), teams = wcTeams(state), { score } = wcPool(state, false), p = state.player;
+  for (const [id, t] of Object.entries(teams)) if (t.nation === p.nation || t.members.includes('P') || t.members.includes(partnerId)) delete teams[id];
+  while (Object.keys(teams).length >= WC_SIZE) delete teams[Object.values(teams).sort((a, b) => a.strength - b.strength)[0].id];
+  const t = wcTeam(p.nation, [p, getPlayer(state, partnerId)], score);
+  teams[t.id] = t; delete q.wcod;
+  return t;
+}
 // Version 163: Ausfall (schwere Rückenschmerzen) in der World-Cup-Woche – dein Team spielt mit einem Nachrücker deiner Nation
 export function wcWithdraw(state) {
   const q = qualOf(state), teams = wcTeams(state), t = teams.P;

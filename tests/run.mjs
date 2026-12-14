@@ -3607,7 +3607,7 @@ test('New Star Darts v272: WM ohne Qualifikation verfolgen (Zuschauer)', async (
 
 test('New Star Darts v273: Missionen – Aufbau, Ziele, Erfolg/Scheitern', async () => {
   const M = await import('../js/missions.js'), R = await import('../js/rankings.js'), MJ = await import('../js/majors.js'), N = await import('../js/nsd.js'), C = await import('../js/career.js');
-  assert.equal(M.MISSIONS.length, 7); assert.equal(new Set(M.MISSIONS.map(m => m.name)).size, 7);
+  assert.equal(M.MISSIONS.length, 8); assert.equal(new Set(M.MISSIONS.map(m => m.name)).size, 8);
   const f = { first: 'Mia', last: 'Mission', nation: 'AT' };
   // Comeback-König: Saison vorab simuliert, WM-Finale 0:5 Sätze / 0:2 Legs
   let s = M.startMission('comeback', f, 5); const lm = s.activeEvent.live.m, me = s.activeEvent.live.me;
@@ -3756,6 +3756,19 @@ test('New Star Darts v301: Gegner steigern sich gegen starke eigene Spieler (Top
   M.setSkills(s.player, 58); const bt = mean(top), bm = mean(mid);
   assert.ok(bt > 0.07 && bt < ET.STEPUP_MAX && bm > 0 && bm < bt * 0.5, `Top 8 ${bt} · andere ${bm}`);
   assert.equal(ET.stepUpBoost(s, top.id, { eventId: 'x', year: 2026, current: 3 }), ET.stepUpBoost(s, top.id, { eventId: 'x', year: 2026, current: 3 }), 'fest je Runde');
+});
+
+test('New Star Darts v305: Mission „Für dein Land“ (World Cup) – Partner, erfundener Amateur, Steigerung', async () => {
+  const M = await import('../js/missions.js'), MJ = await import('../js/majors.js');
+  let s = M.startMission('worldcup', { first: 'Zz', last: 'Lux', nation: 'LU' }, 7);
+  const t = MJ.wcTeams(s).P, mate = getPlayer(s, s.mission.mate);
+  assert.ok(t && t.nation === 'LU' && t.members.includes('P') && t.members.includes(mate.id) && Object.keys(MJ.wcTeams(s)).length === 40);
+  assert.ok(mate.tier === 'amateur' && mate.avgRange[0] === 50 && mate.avgRange[1] === 80, 'erfundener Amateur Ø 50–80');
+  assert.equal(s.activeEvent?.eventId, 'wcod'); assert.deepEqual([s.date.year, s.date.week], [2026, M.WC_WEEK]);
+  s.stats.career.wins += 2; assert.equal(M.missionCheck(s), null); assert.deepEqual(mate.avgRange, [54, 84], 'Sieg → stärker');
+  s = M.startMission('worldcup', { real: 'Luke Littler' }, 7);
+  assert.equal(getPlayer(s, s.mission.mate).name, 'Luke Humphries', 'bester Landsmann, nicht der umbenannte Doppelgänger');
+  ET.simulateRest(s); assert.ok(['won', 'lost'].includes(M.missionCheck(s)));
 });
 
 console.log(`\n${n} Tests ok`);

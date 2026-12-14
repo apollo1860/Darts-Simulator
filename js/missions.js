@@ -6,9 +6,11 @@ import { nextWeek } from './season.js';
 import { eventsInWeek, shownTo, findEvent } from './calendar.js';
 import { eventStatus, enterEvent, simulateRest, nextSub, closeEvent, newInstance, simulateRoundAI, nextRound, startManualMatch, playerMatch } from './tournaments.js';
 import { orderOfMerit, rankOf } from './rankings.js';
-import { plState, plTable } from './majors.js';
+import { plState, plTable, wcForceTeam } from './majors.js';
 import { weekIndex } from './career.js';
-import { getPlayer } from './world.js';
+import { getPlayer, addAmateurs } from './world.js';
+import { attrsForAverage } from './player.js';
+import { nationName } from '../data/nations.js';
 import { addNews } from './news.js';
 import { achievementCtx } from './life.js';
 import { ACHIEVEMENTS } from '../data/achievements.js';
@@ -35,7 +37,7 @@ function claimIdentity(s, form) {
   if (n.woman) p.woman = true; else delete p.woman;
   if (!realOf(form)) return s;
   const used = new Set(Object.values(s.world.players).map(x => x.name)), rng = new RNG(hashSeed('mission-real', name));
-  for (const x of Object.values(s.world.players)) if (x.name === name && x.id !== 'P') x.name = randomName(rng, x.nation, used, !!x.woman);
+  for (const x of Object.values(s.world.players)) if (x.name === name && x.id !== 'P') { x.name = randomName(rng, x.nation, used, !!x.woman); x.twinOf = name; }   // twinOf: Version 305 (kein Teampartner)
   return s;
 }
 const base = (form, opts) => claimIdentity(newNsdCareer({ ...nameOf(form), ...opts }), form);
@@ -283,7 +285,49 @@ export const MISSIONS = [
       return me?.rank === 1 ? 'Platz 1 – halte ihn bis nach der WM' : `Platz ${me?.rank ?? '–'} · ${Math.round((top?.money ?? 0) - (me?.money ?? 0))} ★ Rückstand`;
     },
   },
+  {
+    // Version 305: World Cup of Darts für dein Land gewinnen – Partner = bester Spieler deiner Nation; gibt es keinen, ein erfundener Amateur
+    // mit passendem Namen (Ø je Match 50–80), der mit jedem Sieg besser wird (+2 auf beide Grenzen, höchstens 92)
+    id: 'worldcup', name: 'Für dein Land', kind: 'Match', icon: '🌍',
+    story: 'World Cup of Darts in Frankfurt: zwei Spieler, eine Nation. Dein Land hat diesen Titel noch nie geholt – dieses Jahr soll es so weit sein. An deiner Seite steht der beste Spieler deiner Heimat. Und gibt es keinen, springt ein Amateur ein, der über sich hinauswachsen will.',
+    goal: 'Gewinne mit deiner Nation den World Cup of Darts.',
+    setup(form, seed) {
+      const s = base(form, { age: 27, seed }), p = s.player;
+      setSkills(p, 30); setStar(p, 20); p.rel.fans = 45; s.stars = 150;
+      simulateUntil(s, NSD_START.year, WC_WEEK);
+      const mates = Object.values(s.world.players).filter(x => x.nation === p.nation && x.tier !== 'retired' && !x.rival && !x.twinOf).sort((a, b) => b.avg - a.avg);
+      let mate = mates[0];
+      if (!mate) {                                                     // kein Landsmann im Pool → erfundener Amateur mit passendem Namen
+        mate = addAmateurs(s, p.nation, 1)[0];
+        Object.assign(mate, { avg: WC_MATE.start, avgRange: [...WC_MATE.range], attrs: attrsForAverage(WC_MATE.start, new RNG({ s: hashSeed('wcmate', seed) })) });
+      }
+      wcForceTeam(s, mate.id);
+      const fin = finish(s, this, form);
+      Object.assign(fin.mission, { mate: mate.id, w0: s.stats.career.wins ?? 0, bumped: 0 });
+      addNews(s, 'info', `🌍 Team ${nationName(p.nation)}: du und ${mate.name}`, mate.avgRange ? `${mate.name} ist Amateur (Ø ${mate.avgRange[0]}–${mate.avgRange[1]}) – mit jedem Sieg wächst er über sich hinaus.` : `Gemeinsam mit ${mate.name} (Ø ${mate.avg}) holst du den Titel für ${nationName(p.nation)}.`);
+      try { enterEvent(s, 'wcod'); } catch { /* Lobby über die Wochenansicht */ }
+      return s;
+    },
+    check(s) {
+      const mi = s.mission, mate = mi?.mate && getPlayer(s, mi.mate);
+      const wins = (s.stats.career.wins ?? 0) - (mi?.w0 ?? 0);
+      while (mate?.avgRange && (mi.bumped ?? 0) < wins) {                    // Amateur steigert sich mit jedem Sieg
+        mi.bumped = (mi.bumped ?? 0) + 1;
+        const [lo, hi] = mate.avgRange, nh = Math.min(WC_MATE.cap, hi + WC_MATE.step), nl = Math.min(nh - 10, lo + WC_MATE.step);
+        mate.avgRange = [nl, nh]; mate.avg = Math.round((nl + nh) / 2 * 10) / 10;
+      }
+      const i = s.activeEvent?.eventId === 'wcod' ? s.activeEvent : null;
+      if (i?.done) return i.place === 'W' ? 'won' : 'lost';
+      const r = s.results?.find(x => x.eventId === 'wcod' && x.year === NSD_START.year);
+      return r ? (r.place === 'W' ? 'won' : 'lost') : (s.date.year > NSD_START.year || s.date.week > WC_WEEK ? 'lost' : null);
+    },
+    progress(s) {
+      const mate = s.mission?.mate && getPlayer(s, s.mission.mate);
+      return `Team ${nationName(s.player.nation)} · ${mate?.name ?? 'Partner'} ${mate?.avgRange ? `(Ø ${mate.avgRange[0]}–${mate.avgRange[1]})` : `(Ø ${mate?.avg ?? '–'})`}`;
+    },
+  },
 ];
+export const WC_WEEK = 24, WC_MATE = { start: 65, range: [50, 80], step: 2, cap: 92 };
 export const PLEITE = { goal: 250, block: 20, slow: 0.35 };   // Ziel kalibriert: passiver Bot ≈ 100 ★
 export const missionById = id => MISSIONS.find(m => m.id === id);
 

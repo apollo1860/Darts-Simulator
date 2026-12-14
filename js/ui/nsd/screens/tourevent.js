@@ -117,15 +117,19 @@ function h2hLine(s, id) {
   return `<div class="nsd-vs-h2h">Bilanz <b>${h.w}–${h.l}</b>${h.last ? ` · zuletzt <span class="${h.last.w ? 'pos' : 'neg'}">${h.last.w ? 'Sieg' : 'Niederlage'} ${h.last.s}</span> (${esc(h.last.n)} ${h.last.y})` : ''}</div>`;
 }
 function versus(s, inst, m) {
-  const oppId = m.a === 'P' ? m.b : m.a, opp = getPlayer(s, oppId), p = s.player;
+  const oppId = m.a === 'P' ? m.b : m.a, opp = getPlayer(s, oppId), p = s.player, team = inst.teams?.P;
+  // Version 305: World Cup – Teams: Spanne aus dem Mittel der Mitglieder (Spielerinnen/Amateure mit eigener Spanne: deren Grenzen)
+  const span = pl => (pl?.avgRange ? pl.avgRange : [(pl?.avg ?? 0) * 0.85, (pl?.avg ?? 0) * 1.15]);
+  const oppSpan = inst.teams?.[oppId] ? inst.teams[oppId].members.map(id => span(getPlayer(s, id))).reduce((a, x, _, l) => [a[0] + x[0] / l.length, a[1] + x[1] / l.length], [0, 0]) : span(opp);
+  const mateId = team?.members.find(id => id !== 'P'), mate = mateId && getPlayer(s, mateId);
   const r = rankOf(s, 'pdc', oppId), mine = rankOf(s, 'pdc', 'P');
   const nv = nervesOf(p, inst, oppId);
   return `<div class="nsd-vs">
-    <div class="nsd-vs-side me"><div class="fl">${flag(p.nation)}</div><div class="nm">${esc(p.name)}</div>${p.nick ? `<div class="dt">„${esc(p.nick)}“</div>` : ''}
+    <div class="nsd-vs-side me"><div class="fl">${flag(p.nation)}</div><div class="nm">${team ? `Team ${esc(nameOf(s, 'P').replace(/^Team /, ''))}` : esc(p.name)}</div>${team && mate ? `<div class="dt">mit ${esc(mate.name)}</div>` : p.nick ? `<div class="dt">„${esc(p.nick)}“</div>` : ''}
       <div class="dt">${starIcon(p.star.level, 'sm')} Status · OOM ${mine ?? '–'}</div><div class="dt">Form ${formDots(s)}</div></div>
     <div class="nsd-vs-x">VS</div>
     <div class="nsd-vs-side"><div class="fl">${flag(nationOf(s, oppId))}</div><div class="nm">${esc(nameOf(s, oppId))}</div>
-      <div class="dt">OOM ${r ?? '–'}</div><div class="dt">Ø ${Math.round((opp?.avg ?? 0) * 0.85)}–${Math.round((opp?.avg ?? 0) * 1.15)}</div></div>
+      <div class="dt">OOM ${r ?? '–'}</div><div class="dt">Ø ${Math.round(oppSpan[0])}–${Math.round(oppSpan[1])}</div></div>
   </div>
   <div class="nsd-vs-info">${h2hLine(s, oppId)}${p.walkon && !isFloor(inst) ? `<div class="nsd-vs-walk">🎵 ${esc(p.walkon.t)}${p.walkon.a ? ` – ${esc(p.walkon.a)}` : ''}</div>` : ''}${nv.pts ? `<div class="neg">😰 Nervosität −${nv.pts.toFixed(1).replace('.', ',')}: ${nv.parts.map(x => x.label).join(', ')} – Mental (Star-Status) baut sie ab</div>` : ''}${s.player.injury ? `<div class="neg">${esc(injuryText(s))}</div>` : ''}</div>`;   // Version 248: ohne Energie-Hinweis
 }

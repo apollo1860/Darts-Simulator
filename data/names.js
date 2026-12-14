@@ -67,13 +67,18 @@ Object.assign(NAME_POOLS, {
     last: ['Al-Khalifa', 'Al-Sayed', 'Al-Ansari', 'Al-Mahmood', 'Haddad', 'Nasser', 'Saleh', 'Karim'] },
   MN: { nations: ['MN'], first: ['Ganzorig', 'Bat-Erdene', 'Temuujin', 'Altangerel', 'Odkhüü', 'Jargalsaikhan', 'Batbayar', 'Enkhbold', 'Munkh-Erdene', 'Tsogt'],
     last: ['Lkhagvasüren', 'Myagmarsüren', 'Erdenetsogt', 'Choijilsuren', 'Ulziibuyan', 'Khundaganai', 'Bayarsaikhan', 'Dorjsuren', 'Gantulga', 'Sükhbaatar'] },
+  TR: { nations: ['TR'], first: ['Emre', 'Burak', 'Mehmet', 'Mustafa', 'Can', 'Kerem', 'Murat', 'Serkan', 'Onur', 'Hakan'],   // Version 305
+    last: ['Yılmaz', 'Kaya', 'Demir', 'Şahin', 'Çelik', 'Aydın', 'Öztürk', 'Arslan', 'Doğan', 'Koç'] },
+  UA: { nations: ['UA'], first: ['Oleksandr', 'Andriy', 'Dmytro', 'Serhiy', 'Taras', 'Bohdan', 'Mykola', 'Yuriy', 'Vitaliy', 'Ihor'],
+    last: ['Shevchenko', 'Kovalenko', 'Bondarenko', 'Tkachenko', 'Kravchenko', 'Melnyk', 'Boyko', 'Oliynyk', 'Lysenko', 'Marchenko'] },
   BALK: { nations: ['HR', 'SI', 'RS', 'RO', 'BG', 'BA'], first: ['Ivan', 'Matej', 'Luka', 'Marko', 'Nikola', 'Stefan', 'Andrei', 'Bogdan', 'Dimitar', 'Petar'],
     last: ['Kovačević', 'Novak', 'Horvat', 'Petrović', 'Jovanović', 'Popescu', 'Ionescu', 'Dimitrov', 'Georgiev', 'Babić'] },
 });
 const NATION_POOL = {};
 for (const [k, v] of Object.entries(NAME_POOLS)) if (k !== 'EU') for (const n of v.nations) NATION_POOL[n] ??= k;
 Object.assign(NATION_POOL, { AU: 'EN', NZ: 'EN', CA: 'EN', IM: 'EN', IRL: 'EN', US: 'EN', SCO: 'EN', WAL: 'EN', NIR: 'EN', BE: 'NL', AT: 'DE', CH: 'DE',
-  UG: 'AF', ZW: 'AF', NA: 'AF', BW: 'AF', BS: 'EN', TT: 'EN', GY: 'EN', JM: 'EN', CL: 'LA', CO: 'LA', LU: 'NL', MT: 'EN' });
+  UG: 'AF', ZW: 'AF', NA: 'AF', BW: 'AF', BS: 'EN', TT: 'EN', GY: 'EN', JM: 'EN', CL: 'LA', CO: 'LA', LU: 'DE', MT: 'EN',
+  SA: 'ME', EG: 'ME', MA: 'ME', TN: 'ME', DZ: 'ME', MO: 'CN' });   // Version 305: passende Namen auch für diese Nationen
 
 // Vornamen für fiktive Spielerinnen (Women's Series)
 export const WOMEN_FIRST = {
