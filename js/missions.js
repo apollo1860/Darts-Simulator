@@ -287,7 +287,7 @@ export const MISSIONS = [
   },
   {
     // Version 305: World Cup of Darts für dein Land gewinnen – Partner = bester Spieler deiner Nation; gibt es keinen, ein erfundener Amateur
-    // mit passendem Namen (Ø je Match 50–80), der mit jedem Sieg besser wird (+2 auf beide Grenzen, höchstens 92)
+    // mit passendem Namen (Ø je Match 70–90, Version 308), der mit jedem Sieg besser wird (+2 auf beide Grenzen, höchstens 100)
     id: 'worldcup', name: 'Für dein Land', kind: 'Match', icon: '🌍',
     story: 'World Cup of Darts in Frankfurt: zwei Spieler, eine Nation. Dein Land hat diesen Titel noch nie geholt – dieses Jahr soll es so weit sein. An deiner Seite steht der beste Spieler deiner Heimat. Und gibt es keinen, springt ein Amateur ein, der über sich hinauswachsen will.',
     goal: 'Gewinne mit deiner Nation den World Cup of Darts. Jedes Match macht dich stärker – Siege und gute Averages am meisten.',
@@ -350,7 +350,7 @@ export function wcGrowth(p, f) {
   syncAttrs(p);
   return out.join(', ');
 }
-export const WC_MIN_SKILL = 10, WC_WEEK = 24, WC_MATE = { start: 65, range: [50, 80], step: 2, cap: 92 };
+export const WC_MIN_SKILL = 10, WC_WEEK = 24, WC_MATE = { start: 80, range: [70, 90], step: 2, cap: 100 };   // Version 308: 70–90 statt 50–80
 export const PLEITE = { goal: 250, block: 20, slow: 0.35 };   // Ziel kalibriert: passiver Bot ≈ 100 ★
 export const missionById = id => MISSIONS.find(m => m.id === id);
 
