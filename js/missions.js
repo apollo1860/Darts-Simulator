@@ -293,7 +293,7 @@ export const MISSIONS = [
     goal: 'Gewinne mit deiner Nation den World Cup of Darts. Jedes Match macht dich stärker – Siege und gute Averages am meisten.',
     setup(form, seed) {
       const s = base(form, { age: 27, seed }), p = s.player;
-      // Version 306: realer Profi → Startwerte wie bei einer neuen Karriere (`realStartFor`), fiktiv → überall 10; jeweils mindestens 10
+      // Version 306/309: realer Profi → Startwerte wie bei einer neuen Karriere (`realStartFor`), fiktiv → überall 15; jeweils mindestens 15 (`WC_MIN_SKILL`)
       const r = realOf(form), sk0 = r ? realStartFor(r) : { sco: 0, fin: 0, foc: 0, cal: 0, men: 0 }, sk = Object.fromEntries(Object.entries(sk0).map(([k, v]) => [k, Math.max(WC_MIN_SKILL, v)]));
       simulateUntil(s, NSD_START.year, WC_WEEK);
       setSkills(p, sk); setStar(p, sk.men); p.rel.fans = 45; s.stars = 150; p.idle = {}; p.warned = {};   // nach der Vorab-Saison (kein Formverlust)
@@ -350,7 +350,7 @@ export function wcGrowth(p, f) {
   syncAttrs(p);
   return out.join(', ');
 }
-export const WC_MIN_SKILL = 10, WC_WEEK = 24, WC_MATE = { start: 80, range: [70, 90], step: 2, cap: 100 };   // Version 308: 70–90 statt 50–80
+export const WC_MIN_SKILL = 15, WC_WEEK = 24, WC_MATE = { start: 80, range: [70, 90], step: 2, cap: 100 };   // Version 308: 70–90 statt 50–80
 export const PLEITE = { goal: 250, block: 20, slow: 0.35 };   // Ziel kalibriert: passiver Bot ≈ 100 ★
 export const missionById = id => MISSIONS.find(m => m.id === id);
 
