@@ -1088,6 +1088,12 @@ test('New Star Darts v15: World Cup – 40 Nationen, Top 4 im Achtelfinale, 12 D
   assert.equal(ko.matches.length, 8); assert.equal(ko.name, 'Achtelfinale');
   assert.ok(inst.prelimSeeds.every(id => ko.matches.some(m => m.a === id || m.b === id)));
   assert.equal(inst.rounds.filter(r => r.isGroup).length, 3);
+  // Version 310: Verlierer Spiel 1 → Spiel 2 gegen das dritte Team, zuletzt drittes Team gegen den Sieger
+  inst.groups.forEach((g, gi) => {
+    const [m1, m2, m3] = inst.rounds.slice(0, 3).map(r => r.matches.find(m => m.group === gi));
+    const l = m1.winner === m1.a ? m1.b : m1.a, c = g.find(id => id !== m1.a && id !== m1.b);
+    assert.deepEqual([m2.a, m2.b], [l, c]); assert.deepEqual([m3.a, m3.b], [c, m1.winner]);
+  });
   assert.ok(Object.values(inst.places).filter(p => p === 'G2').length === 12 && Object.values(inst.places).filter(p => p === 'G3').length === 12);
   assert.deepEqual(inst.oom, []);
   assert.equal(ko.format.legs, 8); assert.equal(inst.rounds.at(-1).format.legs, 10); assert.equal(inst.rounds[0].format.legs, 4);

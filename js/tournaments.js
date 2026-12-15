@@ -16,7 +16,7 @@ import { addXp, addClutch, expLabel, perf, XP_FACTOR, XP_BASE, pointsGained } fr
 import { addNews } from './news.js';
 import { seasonStats } from './state.js';
 import { findEvent, eventsInWeek, nsdBlocked } from './calendar.js';
-import { buildRounds, pairWinners, placeOf, buildGroupRounds, groupKoMatches, groupPlace, buildPrelimRounds, prelimKoMatches, buildUkOpenRounds, ukOpenMatches } from './bracket.js';
+import { buildRounds, pairWinners, placeOf, buildGroupRounds, groupKoMatches, groupPlace, buildPrelimRounds, prelimKoMatches, buildUkOpenRounds, ukOpenMatches, wcGroupFixtures } from './bracket.js';
 import { mastersPrelimField, MAJOR_CATS, majorField, majorEligibility, autoPlayer, wcTeams, wcWithdraw, scorePlNight, plTable, plState, qualOf, teamPrizeShare, wmTchqSlots, wmDirect, gsQualSlots } from './majors.js';
 import { addMoney, settleOom, orderOfMerit, rankOf, devHolders } from './rankings.js';
 import { fmtEUR } from './util.js';
@@ -1017,7 +1017,7 @@ export function repairActiveEvent(state) {
 function advance(inst) {
   inst.current++;
   const r = inst.rounds[inst.current], prev = inst.rounds[inst.current - 1];
-  if (r.isGroup) return;
+  if (r.isGroup) { if (inst.teams && inst.current === 1) wcGroupFixtures(inst.rounds, inst.groups); return; }   // Version 310: World Cup – Spieltag 2/3 nach Ergebnis von Spieltag 1
   if (inst.ukEntry) {                       // UK Open: Neueinsteiger bzw. offene Auslosung
     r.matches = ukOpenMatches(prev, inst.ukEntry[inst.current] ?? [], new RNG({ s: hashSeed(`${inst.eventId}|${inst.year}|${inst.current}`) }), inst.current >= 3);
     // Erst ab der eigenen Einstiegsrunde zählt „kein Match“ als ausgeschieden (Rang 1–96 steigen in Runde 2–4 ein)

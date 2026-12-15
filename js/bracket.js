@@ -158,6 +158,19 @@ export function buildPrelimRounds(groups, fmt, koSize = 64, label = 'Vorrunde ·
   }
   return rounds;
 }
+// Version 310: World Cup – Dreiergruppe nach Spieltag 1 neu ansetzen: Verlierer Spiel 1 gegen das dritte Team, zuletzt das dritte Team gegen den Sieger
+export function wcGroupFixtures(rounds, groups) {
+  const [d1, d2, d3] = rounds;
+  if (!d1?.isGroup || !d2?.isGroup || !d3?.isGroup) return;
+  groups.forEach((g, gi) => {
+    if (g.length !== 3) return;
+    const m1 = d1.matches.find(m => m.group === gi);
+    if (!m1?.winner) return;
+    const w = m1.winner, l = w === m1.a ? m1.b : m1.a, c = g.find(id => id !== m1.a && id !== m1.b);
+    const set = (r, a, b) => { const m = r.matches.find(x => x.group === gi); if (m && !m.winner) Object.assign(m, { a, b }); };
+    set(d2, l, c); set(d3, c, w);
+  });
+}
 // K.-o.-Runde: Gesetzte (Platz 25–56) gegen zugeloste Gruppensieger; fehlende Gegner = Freilos
 export function prelimKoMatches(rounds, groups, seeds, rng) {
   const winners = rng.shuffle(groups.map((g, gi) => groupTable(rounds, g, gi)[0]?.id).filter(Boolean));
