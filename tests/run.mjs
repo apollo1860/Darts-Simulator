@@ -3638,6 +3638,13 @@ test('New Star Darts v273: Missionen – Aufbau, Ziele, Erfolg/Scheitern', async
   assert.equal(pl.nights, 8); assert.equal(MJ.plTable(s).at(-1).id, 'P'); assert.equal(M.missionCheck(s), null);
   assert.deepEqual(s.mission.scenes, { cats: ['pl'], mult: 2 }); assert.equal(ET.sceneMultOf(s), 1, 'außerhalb der PL normal');   // Version 275
   { const ev = eventsInWeek(s, 2026, 14).find(e => e.cat === 'pl'); ET.enterEvent(s, ev.id); assert.equal(ET.sceneMultOf(s), 2, 'PL-Abend doppelt'); s.activeEvent = null; }
+  { const CAL = await import('../js/calendar.js'), nm = id => (id === 'P' ? 'P' : getPlayer(s, id).name);   // Version 311: echte PL-Aufstellung, nur PL sichtbar
+    const names = pl.players.map(nm); assert.equal(names.length, 8); assert.ok(names.includes('P'));
+    assert.ok(names.filter(x => x !== 'P').every(x => M.PL_REAL_2026.includes(x)), names.join(', '));
+    const evs = eventsInWeek(s, 2026, 14); assert.ok(evs.some(e => e.cat !== 'pl'), 'im Kalender gibt es mehr');
+    assert.ok(evs.filter(e => CAL.shownTo(s, e)).every(e => e.cat === 'pl') && evs.some(e => e.cat === 'pl' && CAL.shownTo(s, e)), 'nur PL sichtbar');
+    const r = M.startMission('playoff', { real: 'Luke Littler' }, 5), rn = r.pl[2026].players.map(id => (id === 'P' ? r.player.name : getPlayer(r, id).name));
+    assert.deepEqual([...rn].sort(), [...M.PL_REAL_2026].sort(), 'als Littler: kein fiktiver Doppelgänger'); }
   // Letzte Patrone: letztes Kartenjahr, schwach, unzufrieden
   s = M.startMission('patrone', f, 5);
   assert.deepEqual([s.date.year, s.player.cardUntil, s.player.tour], [2027, 2027, 'tour']); assert.ok(N.skillsAvg(s.player) <= 4 && s.player.satisfaction <= 10);   // inkl. Mental

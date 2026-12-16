@@ -19,6 +19,8 @@ import { randomName } from '../data/names.js';
 import { clampAngle, ANGLE_DEFAULT } from './obstruction.js';
 
 export const MISSION_SLOT = 'M';
+// Version 311: echte Premier-League-Teilnehmer 2026 (Mission „Play-off-Jagd“)
+export const PL_REAL_2026 = ['Luke Littler', 'Luke Humphries', 'Gian van Veen', 'Stephen Bunting', 'Gerwyn Price', 'Josh Rock', 'Jonny Clayton', 'Michael van Gerwen'];
 const fill = v => Array.from({ length: SKILL_LEVELS }, (_, i) => Math.max(0, Math.min(3, v - 3 * i)));
 export function setSkills(p, v) { for (const t of TRAINABLE) p.skills[t.key] = fill(typeof v === 'object' ? v[t.key] : v); syncAttrs(p); }
 const setStar = (p, lvl) => { p.star = { level: lvl, xp: 0 }; p.starSeen = { level: lvl, xp: 0 }; syncAttrs(p); };
@@ -179,13 +181,19 @@ export const MISSIONS = [
     setup(form, seed) {
       const s = base(form, { age: 29, seed }), p = s.player;
       setSkills(p, 40); setStar(p, 35); p.rel.fans = 55; p.satisfaction = 45; s.stars = 300;
-      const pl = plState(s), out = pl.players[7];
-      pl.players[7] = 'P'; for (const k of ['points', 'legs', 'nw', 'mw']) { delete pl[k][out]; pl[k].P = 0; }
+      // Version 311: echte Premier-League-Aufstellung 2026 (keine fiktiven Spieler) – als realer PL-Profi nimmst du deinen eigenen Platz ein,
+      // sonst ersetzt du den in der PDC-Rangliste Schwächsten der acht
+      const pl = plState(s), ws = Object.values(s.world.players), oom = orderOfMerit(s, 'pdc').map(x => x.p.id), rk = id => (oom.indexOf(id) + 1) || 999;
+      const ids = PL_REAL_2026.map(n => (n === p.name ? 'P' : ws.find(x => x.name === n && x.id !== 'P' && !x.twinOf && x.tier !== 'retired')?.id)).filter(Boolean);
+      for (const id of oom) if (ids.length < 8 && id !== 'P' && !ids.includes(id) && !getPlayer(s, id)?.twinOf) ids.push(id);   // Absicherung
+      if (!ids.includes('P')) ids.splice(ids.indexOf([...ids].sort((a, b) => rk(b) - rk(a))[0]), 1, 'P');
+      Object.assign(pl, { players: ids.slice(0, 8), points: {}, legs: {}, nw: {}, mw: {} }); delete pl.order; plState(s);
       simulateUntil(s, NSD_START.year, 14);                         // Spieltage 1–8 laufen automatisch
       const t = plTable(s).filter(x => x.id !== 'P'), min = Math.min(...t.map(x => pl.points[x.id]));
       pl.points.P = Math.max(0, min - 2); pl.nw.P = 0; pl.mw.P = Math.min(pl.mw.P ?? 0, Math.min(...t.map(x => pl.mw[x.id] ?? 0)));
       pl.legs.P = Math.min(pl.legs.P ?? 0, Math.min(...t.map(x => pl.legs[x.id] ?? 0)));
       finish(s, this, form); s.mission.scenes = { cats: ['pl'], mult: 2 };   // Version 275: an PL-Abenden doppelt so viele Spielszenen
+      s.mission.only = ['pl'];                                      // Version 311: Wochenansicht/Spielplan zeigen nur Premier-League-Spieltage
       return s;
     },
     check(s) {

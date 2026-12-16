@@ -1,6 +1,7 @@
 # STATUS – New Star Darts (ehem. Darts Career)
 
 ## Umbau zu New Star Darts (Etappen, Spezifikation in CLAUDE.md)
+- [x] **Version 311** – Mission „Play-off-Jagd“: echte Premier-League-Aufstellung 2026 (`PL_REAL_2026`: Littler, Humphries, van Veen, Bunting, Price, Rock, Clayton, van Gerwen) statt der Top 8 der Rangliste, keine fiktiven Spieler. Als realer PL-Profi nimmst du deinen eigenen Platz ein (der umbenannte KI-Doppelgänger fliegt raus), sonst ersetzt du den in der PDC-Rangliste Schwächsten der acht (Annahme). Wochenansicht und Spielplan zeigen während der Mission nur Premier-League-Termine (`mission.only`, Filter in `shownTo`; laufende Spielstände über die Missions-ID).
 - [x] **Version 310** – World Cup (Karriere und Missionen): Dreiergruppen nach festem Ablauf – Spiel 1 A–B, Spiel 2 Verlierer von Spiel 1 gegen C, Spiel 3 C gegen den Sieger von Spiel 1 (`wcGroupFixtures` in bracket.js, angesetzt nach Spieltag 1 in `advance`). Vorher feste Reihenfolge A–B, A–C, B–C.
 - [x] **Version 309** – „Für dein Land“: Mindestwert der Startfähigkeiten 15 statt 10 (`WC_MIN_SKILL`): fiktiver Spieler überall 15, realer Profi mit seinen Karriere-Startwerten, alles darunter (auch Star-Status) auf 15 angehoben.
 - [x] **Version 308** – „Für dein Land“: erfundener Teampartner (wenn kein Landsmann im Pool) spielt Ø 70–90 statt 50–80 (Grundwert 80), weiterhin +2 auf beide Grenzen je Sieg, jetzt höchstens 100 (`WC_MATE`). Annahme: „fiktiver Spieler“ = der erfundene Partner, nicht der eigene Spieler.
