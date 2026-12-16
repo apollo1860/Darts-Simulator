@@ -3644,7 +3644,8 @@ test('New Star Darts v273: Missionen – Aufbau, Ziele, Erfolg/Scheitern', async
     const evs = eventsInWeek(s, 2026, 14); assert.ok(evs.some(e => e.cat !== 'pl'), 'im Kalender gibt es mehr');
     assert.ok(evs.filter(e => CAL.shownTo(s, e)).every(e => e.cat === 'pl') && evs.some(e => e.cat === 'pl' && CAL.shownTo(s, e)), 'nur PL sichtbar');
     const r = M.startMission('playoff', { real: 'Luke Littler' }, 5), rn = r.pl[2026].players.map(id => (id === 'P' ? r.player.name : getPlayer(r, id).name));
-    assert.deepEqual([...rn].sort(), [...M.PL_REAL_2026].sort(), 'als Littler: kein fiktiver Doppelgänger'); }
+    assert.deepEqual([...rn].sort(), [...M.PL_REAL_2026].sort(), 'als Littler: kein fiktiver Doppelgänger');
+    assert.ok(M.PL_REAL_2026.includes(s.player.name), 'nur einer der echten acht wählbar (Version 312)'); assert.deepEqual(M.missionById('playoff').realOnly, M.PL_REAL_2026); }
   // Letzte Patrone: letztes Kartenjahr, schwach, unzufrieden
   s = M.startMission('patrone', f, 5);
   assert.deepEqual([s.date.year, s.player.cardUntil, s.player.tour], [2027, 2027, 'tour']); assert.ok(N.skillsAvg(s.player) <= 4 && s.player.satisfaction <= 10);   // inkl. Mental

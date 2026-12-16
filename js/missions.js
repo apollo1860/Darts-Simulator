@@ -176,6 +176,7 @@ export const MISSIONS = [
   },
   {
     id: 'playoff', name: 'Play-off-Jagd', kind: 'Turnier', icon: '🎤',
+    realOnly: PL_REAL_2026,                                         // Version 312: nur als einer der echten acht PL-Spieler spielbar
     story: 'Premier League, Halbzeit. Nach acht Spieltagen bist du Tabellenletzter – die Fans spotten schon, du seist nur wegen deines Namens eingeladen worden. Acht Abende bleiben.',
     goal: 'Erreiche nach Spieltag 16 einen Play-off-Platz (Top 4 der Premier-League-Tabelle). Melde dich für jeden Spieltag an – an den PL-Abenden gibt es doppelt so viele Spielszenen.',
     setup(form, seed) {
@@ -365,6 +366,7 @@ export const missionById = id => MISSIONS.find(m => m.id === id);
 export function startMission(id, form = {}, seed = Date.now() % 1e9) {
   const def = missionById(id);
   if (!def) throw new Error('Unbekannte Mission');
+  if (def.realOnly && !def.realOnly.includes(form.real)) form = { ...form, real: def.realOnly[0] };   // Version 312: nur vorgegebene reale Spieler
   return def.setup(form, seed);
 }
 // Nach jeder Aktion: Ziel erreicht oder verfehlt? → status 'won'/'lost' (einmalig)

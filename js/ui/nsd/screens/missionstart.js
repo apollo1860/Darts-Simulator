@@ -15,23 +15,26 @@ const form = { mode: 'own', first: '', last: '', nation: 'DE', search: '', real:
 let REAL = null;
 const reals = () => (REAL ??= realPlayers());
 const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const matches = () => { const q = norm(form.search.trim()); return q ? reals().filter(r => norm(r.name).includes(q)) : reals(); };
+let only = null;                                             // Version 312: Mission nur mit bestimmten realen Spielern (Play-off-Jagd: echte PL-Aufstellung)
+const pool = () => (only ? reals().filter(r => only.includes(r.name)) : reals());
+const matches = () => { const q = norm(form.search.trim()); return q ? pool().filter(r => norm(r.name).includes(q)) : pool(); };
 const realOptions = list => list.length ? list.map(r => `<option value="${esc(r.name)}" ${r.name === form.real ? 'selected' : ''}>${esc(r.name)} (${r.nation})</option>`).join('')
   : '<option value="">Kein Spieler gefunden</option>';
 export function render(app, params = {}) {
   const m = missionById(params.id);
   if (!m) return frame({ body: titleBand('Mission'), bottom: bar([{ go: 'missions', icon: arrowIcon(true), label: 'Zurück' }]) });
+  only = m.realOnly ?? null; if (only) { form.mode = 'real'; form.search = ''; }
   return frame({
     body: `${titleBand(`<span style="font-size:.85em">${m.icon} ${esc(m.name)}</span>`)}
       <div class="nsd-card nsd-mis-story">${esc(m.story)}</div>
       ${darkBar('Ziel', 'sm')}
       <div class="nsd-card nsd-mis-goal">${esc(m.goal)}${m.cont ? '<br><small>Geschafft? Dann kannst du die Karriere normal weiterspielen.</small>' : ''}</div>
       ${darkBar('Dein Spieler', 'sm')}
-      <div class="nsd-seg" id="ms-mode">${[['own', 'Eigener Spieler'], ['real', 'Realer Spieler']].map(([k, l]) =>
-        `<button class="nsd-btn ${form.mode === k ? 'blue' : ''}" data-m="${k}"><span class="lb">${l}</span></button>`).join('')}</div>
-      ${form.mode === 'real' ? `<input class="nsd-input" id="ms-search" maxlength="30" placeholder="Name suchen …" value="${esc(form.search)}" autocomplete="off">
+      ${only ? '' : `<div class="nsd-seg" id="ms-mode">${[['own', 'Eigener Spieler'], ['real', 'Realer Spieler']].map(([k, l]) =>
+        `<button class="nsd-btn ${form.mode === k ? 'blue' : ''}" data-m="${k}"><span class="lb">${l}</span></button>`).join('')}</div>`}
+      ${form.mode === 'real' ? `${only ? '' : `<input class="nsd-input" id="ms-search" maxlength="30" placeholder="Name suchen …" value="${esc(form.search)}" autocomplete="off">`}
       <div class="nsd-field arrow"><select class="nsd-select" id="ms-real">${realOptions(matches())}</select></div>
-      <div class="nsd-angle-note">Name und Nation des Profis – Stärke und Ausgangslage gibt die Mission vor.</div>` : `<div class="nsd-grid2">
+      <div class="nsd-angle-note">${only ? 'Wähle einen der acht Premier-League-Spieler.' : 'Name und Nation des Profis'} – Stärke und Ausgangslage gibt die Mission vor.</div>` : `<div class="nsd-grid2">
         <input class="nsd-input" id="ms-first" maxlength="16" placeholder="Vorname" value="${esc(form.first)}" autocomplete="off">
         <input class="nsd-input" id="ms-last" maxlength="18" placeholder="Nachname" value="${esc(form.last)}" autocomplete="off">
       </div>
@@ -70,7 +73,7 @@ export function mount(root, app, params = {}) {
   });
   root.querySelector('#ms-go').onclick = async () => {
     const real = form.mode === 'real';
-    if (real && !reals().some(r => r.name === form.real)) return toast('Bitte einen Spieler auswählen', 'error');
+    if (real && !pool().some(r => r.name === form.real)) return toast('Bitte einen Spieler auswählen', 'error');
     if (!real && (form.first.trim().length < 2 || form.last.trim().length < 2)) return toast('Bitte Vor- und Nachnamen eingeben', 'error');
     const run = loadGame(MISSION_SLOT);
     if (run?.mission?.status === 'active' && !await confirmDialog('Laufende Mission abbrechen?', `„${esc(missionById(run.mission.id)?.name ?? '')}“ wird überschrieben.`, 'Neu starten')) return;
