@@ -50,20 +50,26 @@ for (let n = 1; n <= 20; n++) {
 SETUP.push({ l: '25', v: 25, p: 4 }, { l: 'BULL', v: 50, p: 4.5 }, ...FINISHERS.map(f => ({ ...f, p: f.p + 4 })));
 
 // best[k][r] = {route, pen} : Finish von r mit genau k Darts
-const best = [null, [], [], []];
-for (const f of FINISHERS) if (!best[1][f.v] || f.p < best[1][f.v].pen) best[1][f.v] = { route: [f.l], pen: f.p };
-for (let k = 2; k <= 3; k++) {
-  for (let r = 2; r <= 170; r++) {
-    let b = null;
-    for (const s of SETUP) {
-      const rest = best[k - 1][r - s.v];
-      if (r - s.v < 2 || !rest) continue;
-      const pen = s.p * (1 + 0.1 * k) + rest.pen; // frühe Darts stärker gewichtet → T20 zuerst
-      if (!b || pen < b.pen) b = { route: [s.l, ...rest.route], pen };
+function buildBest(fins) {
+  const best = [null, [], [], []];
+  for (const f of fins) if (!best[1][f.v] || f.p < best[1][f.v].pen) best[1][f.v] = { route: [f.l], pen: f.p };
+  for (let k = 2; k <= 3; k++) {
+    for (let r = 2; r <= 170; r++) {
+      let b = null;
+      for (const s of SETUP) {
+        const rest = best[k - 1][r - s.v];
+        if (r - s.v < 2 || !rest) continue;
+        const pen = s.p * (1 + 0.1 * k) + rest.pen; // frühe Darts stärker gewichtet → T20 zuerst
+        if (!b || pen < b.pen) b = { route: [s.l, ...rest.route], pen };
+      }
+      best[k][r] = b;
     }
-    best[k][r] = b;
   }
+  return best;
 }
+const best = buildBest(FINISHERS);
+// Version 313 (Nutzerwunsch): Wer auf 50 steht und noch 2–3 Darts hat, geht nie zuerst aufs Bull (auch die KI) – Bull-Finish nur mit dem letzten Dart
+const bestNB = buildBest(FINISHERS.filter(f => f.l !== 'BULL'));
 
 // Version 177 (Nutzervorgabe): PDC-Checkout-Tabelle (3-Dart-Finishes 99–170) als Vorbild für Checkvorschläge mit 3 Darts in der Hand
 const PDC_TABLE = {
@@ -82,17 +88,25 @@ const PDC_TABLE = {
 const PDC3 = Object.fromEntries(Object.entries(PDC_TABLE).map(([r, w]) => [r, w.split(' ')]));
 
 // Checkout-Weg mit höchstens `darts` Darts (wenigste Darts zuerst), sonst null; mit 3 Darts gilt die PDC-Tabelle
+// Bull als Finish nur, wenn es der letzte Dart der Aufnahme ist (sonst Weg ohne Bull, z. B. 50 → S18 D16, 66 → T10 D18)
 export function checkoutRoute(rem, darts = 3) {
-  if (darts >= 3 && PDC3[rem]) return PDC3[rem];
+  if (darts >= 3 && PDC3[rem] && !bullEarly(PDC3[rem], darts)) return PDC3[rem];
+  for (let k = 1; k <= darts; k++) {
+    const r = best[k][rem]?.route;
+    if (r && !bullEarly(r, darts)) return r;
+    if (r && bestNB[k][rem]) return bestNB[k][rem].route;
+  }
+  for (let k = 1; k <= darts; k++) if (bestNB[k][rem]) return bestNB[k][rem].route;
   for (let k = 1; k <= darts; k++) if (best[k][rem]) return best[k][rem].route;
   return null;
 }
+const bullEarly = (route, darts) => route.at(-1) === 'BULL' && darts - route.length + 1 >= 2;   // auf 50 mit noch ≥ 2 Darts
 
 // Gutes Restergebnis (für Stelldarts)
 function leaveScore(l) {
   if (l < 0 || l === 1) return -1000;
   if (l === 0) return -1000;
-  if (best[1][l]) return 100 - best[1][l].pen * 3;
+  if (best[1][l] && l !== 50) return 100 - best[1][l].pen * 3;   // Version 313: 50 gilt nicht als Ein-Dart-Finish
   if (best[2][l]) return 60 - l / 10;
   if (best[3][l]) return 30 - l / 20;
   return 10 - Math.max(0, 200 - l) / 50;

@@ -125,6 +125,10 @@ test('Checkout-Wege gültig', () => {
     assert.ok(last === 'BULL' || last[0] === 'D');
   }
   assert.deepEqual(checkoutRoute(170), ['T20', 'T20', 'BULL']);
+  // Version 313: auf 50 mit noch ≥ 2 Darts nie zuerst Bull (Spieler-Vorschlag und KI) – Bull nur mit dem letzten Dart
+  assert.deepEqual(checkoutRoute(50, 3), ['S18', 'D16']); assert.deepEqual(checkoutRoute(50, 2), ['S18', 'D16']); assert.deepEqual(checkoutRoute(50, 1), ['BULL']);
+  assert.equal(suggestTarget(50, 3), 'S18'); assert.equal(suggestTarget(50, 1), 'BULL'); assert.deepEqual(checkoutRoute(66, 3), ['T10', 'D18']);
+  for (let r = 2; r <= 170; r++) for (const d of [1, 2, 3]) { const w = checkoutRoute(r, d); assert.ok(!w || w.at(-1) !== 'BULL' || d - w.length < 1, `${r}/${d}: ${w}`); }
   // Version 178: Scoring-Pläne (Rest zu Beginn der Aufnahme)
   { const B = { suggestTarget };
     assert.equal(B.suggestTarget(265, 3), 'T19'); assert.equal(B.suggestTarget(208, 2, null, 265), 'T19'); assert.equal(B.suggestTarget(302, 3), 'T18');
